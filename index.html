@@ -268,6 +268,12 @@ p.tag{font-size:clamp(14px,2.05vw,18px);max-width:none}
 
 .behint{grid-column:1/-1;margin:2px 0 0;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px}
 .behint.ok{background:#e6f6ee;color:#17663f}.behint.bad{background:#fdecea;color:#a3271b}
+
+.seg{display:inline-flex;gap:4px}
+.seg button{min-height:40px;min-width:44px;padding:4px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}
+.seg button:focus-visible{outline:3px solid var(--ice);outline-offset:2px}
+.eqhint{font-size:13px;color:var(--mute);text-align:right;margin:0 0 4px}
 </style>
 </head>
 <body>
@@ -435,11 +441,11 @@ const fields=[
   ["ef","電力排碳係數","kg/度","2025 年公告係數",0.466,0.001,"Grid emission factor","kg/kWh","2025 official factor"]]}
 ];
 const presets={
- "中央廚房":{kwh:100000,save:15,invest:16,plan:"lv",route:1,tip:"冷凍庫＋多台冷凍冷藏櫃",te:"Walk-in freezer + several cabinets"},
- "食品加工廠":{kwh:200000,save:15,invest:20,maint:12000,plan:"lv",route:1,tip:"冷凍加工、冷凍冷藏庫",te:"Frozen processing, cold rooms"},
- "生鮮冷凍食品店":{kwh:60000,save:15,invest:12,plan:"biz",route:5,tip:"冷凍水產、肉品、冷凍食品",te:"Frozen seafood, meat, frozen foods"},
- "市場攤商":{kwh:30000,save:12,invest:8,plan:"biz",route:5,tip:"冷凍水產、肉品、熟食大戶",te:"Frozen seafood, meat, large deli stalls"},
- "大型冷凍庫":{kwh:1320000,save:12,invest:150,maint:50000,plan:"custom",price:4.24,route:1,tip:"冷凍倉儲、低溫物流",te:"Cold warehousing, cold-chain logistics"}
+ "中央廚房":{e:[1,"l",4],kwh:100000,save:15,invest:16,plan:"lv",route:1,tip:"冷凍庫＋多台冷凍冷藏櫃",te:"Walk-in freezer + several cabinets"},
+ "食品加工廠":{e:[2,"l",8],kwh:200000,save:15,invest:20,maint:12000,plan:"lv",route:1,tip:"冷凍加工、冷凍冷藏庫",te:"Frozen processing, cold rooms"},
+ "生鮮冷凍食品店":{e:[2,"m",2],kwh:60000,save:15,invest:12,plan:"biz",route:5,tip:"冷凍水產、肉品、冷凍食品",te:"Frozen seafood, meat, frozen foods"},
+ "市場攤商":{e:[2,"s",2],kwh:30000,save:12,invest:8,plan:"biz",route:5,tip:"冷凍水產、肉品、熟食大戶",te:"Frozen seafood, meat, large deli stalls"},
+ "大型冷凍庫":{e:[17,"l",0],kwh:1320000,save:12,invest:150,maint:50000,plan:"custom",price:4.24,route:1,tip:"冷凍倉儲、低溫物流",te:"Cold warehousing, cold-chain logistics"}
 };
 const base={};fields.forEach(g=>g.items.forEach(i=>base[i[0]]=i[4]));
 const SL={bill:[2000,200000],save:[3,30],invest:[2,50]};
@@ -449,6 +455,8 @@ const TIPS={be:["至少要省這麼多電，扣掉付給 CoolShare、還貸款�
 const tipH=k=>TIPS[k]?`<button type="button" class="tip" aria-label="Help">?</button><span class="tipt">${bi(TIPS[k][0],TIPS[k][1])}</span>`:'';
 const EQ=`<div class="equip" id="equip"><p>${bi("不知道電費？用設備數量估算","Don&#39;t know your bill? Estimate from equipment")}</p>
  <div class="eqrow"><span>${bi("冷凍庫（步入式）","Walk-in freezers")}</span><span class="stp"><button type="button" data-e="walk" data-d="-1" aria-label="減少冷凍庫">−</button><output id="eWalk">1</output><button type="button" data-e="walk" data-d="1" aria-label="增加冷凍庫">＋</button></span></div>
+ <div class="eqrow"><span>${bi("冷凍庫大小","Walk-in size")}</span><span class="seg" id="eSize" role="group">${[["s","小","S"],["m","中","M"],["l","大","L"]].map(([k,z,e])=>`<button type="button" data-z="${k}" aria-pressed="false">${bi(z,e)}</button>`).join('')}</span></div>
+ <div class="eqhint" id="eSizeHint"></div>
  <div class="eqrow"><span>${bi("冷凍冷藏櫃","Freezer / fridge cabinets")}</span><span class="stp"><button type="button" data-e="cab" data-d="-1" aria-label="減少冷凍冷藏櫃">−</button><output id="eCab">4</output><button type="button" data-e="cab" data-d="1" aria-label="增加冷凍冷藏櫃">＋</button></span></div>
  <div class="eqres" id="eqRes"></div>
  <button type="button" class="btn" id="eqGo" style="margin-top:6px">${bi("帶入估算","Use estimate")}</button></div>`;
@@ -596,7 +604,7 @@ function apply(name){const p=presets[name],v={...base,...p};
  for(const k in v){const el=$(k);if(el&&k!=='plan')el.value=v[k];}
  $('plan').value=p.plan||'lv';
  P.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===name));
- curType=name;$('who').innerHTML=bi(name,EN[name]);syncPrice();setBill();syncSl();syncQuick();calc();}
+ curType=name;$('who').innerHTML=bi(name,EN[name]);if(p.e&&typeof eq!=='undefined'){[eq.walk,eq.size,eq.cab]=p.e;eqShow();}syncPrice();setBill();syncSl();syncQuick();calc();}
 P.addEventListener('click',e=>{const b=e.target.closest('button');if(b){apply(b.dataset.p);P.hidden=true;$('chg').setAttribute('aria-expanded','false');}});
 $('chg').addEventListener('click',()=>{P.hidden=!P.hidden;$('chg').setAttribute('aria-expanded',String(!P.hidden));});
 let need=null,type=null;
@@ -630,9 +638,10 @@ $('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)re
  $('save').value=s;syncSl();syncQuick();calc();});
 $('reset').addEventListener('click',()=>apply(curType));
 // equipment estimator：冷凍庫 18 kW × 50%、冷凍冷藏櫃 1.5 kW × 40%，全年 8,760 小時
-const eq={walk:1,cab:4};const eqK=()=>Math.round((eq.walk*18*0.5+eq.cab*1.5*0.4)*8760/100)*100;
-function eqShow(){$('eWalk').textContent=eq.walk;$('eCab').textContent=eq.cab;$('eqRes').textContent=tr(`估計一年約 ${fmt(eqK())} 度，每月電費約 ${money(annualBill(eqK())/12)}（依冷凍庫 18 kW、櫃 1.5 kW 與運轉率推估）`,`About ${fmt(eqK())} kWh a year, monthly bill ≈ ${money(annualBill(eqK())/12)} (18 kW per walk-in freezer, 1.5 kW per cabinet, with duty cycles)`);}
-$('equip').addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(!b)return;eq[b.dataset.e]=Math.max(0,Math.min(20,eq[b.dataset.e]+ +b.dataset.d));eqShow();});
+const WK={s:1.1,m:3,l:9},CABK=0.6,SZ={s:['約 1～3 坪，市場攤商常見','About 1–3 ping (3–10 m²), common at market stalls'],m:['約 4～9 坪，生鮮店常見','About 4–9 ping (13–30 m²), common at fresh-food stores'],l:['10 坪以上，中央廚房、工廠常見','10+ ping (33 m²+), common at central kitchens and plants']};
+const eq={walk:1,cab:4,size:'l'};const eqK=()=>Math.round((eq.walk*WK[eq.size]+eq.cab*CABK)*8760/100)*100;
+function eqShow(){$('eWalk').textContent=eq.walk;$('eCab').textContent=eq.cab;$('eSize').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.z===eq.size));$('eSizeHint').textContent=tr(...SZ[eq.size]);$('eqRes').textContent=tr(`估計一年約 ${fmt(eqK())} 度，每月電費約 ${money(annualBill(eqK())/12)}（依冷凍庫平均每台小型約 1.1 kW、中型 3 kW、大型 9 kW，櫃約 0.6 kW 估算）`,`About ${fmt(eqK())} kWh a year, monthly bill ≈ ${money(annualBill(eqK())/12)} (average draw per walk-in: small 1.1 kW, medium 3 kW, large 9 kW; cabinet 0.6 kW)`);}
+$('equip').addEventListener('click',e=>{const z=e.target.closest('button[data-z]');if(z){eq.size=z.dataset.z;eqShow();return;}const b=e.target.closest('button[data-e]');if(!b)return;eq[b.dataset.e]=Math.max(0,Math.min(20,eq[b.dataset.e]+ +b.dataset.d));eqShow();});
 $('eqGo').addEventListener('click',()=>{$('kwh').value=eqK();syncPrice();setBill();syncSl();calc();$('eqRes').textContent=tr('已帶入，結果已更新。','Applied — results updated.');});
 document.addEventListener('click',e=>{if(!e.target.closest('#toBook'))return;$('ctaBox').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('bName').focus({preventScroll:true}),400);});
 // tips
