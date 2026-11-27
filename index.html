@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CoolShare 節能試算</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm money tool — clear figures, plain words, one big answer
+   IDEA: the thermometer panel on a walk-in freezer door: readout big, dials below
+   PICTURE: the live result panel — where each year's saved electricity goes, large
+   COLOUR and TYPE: deep freezer blue ground, white, ice-cyan accent, coral for costs; Inter Tight numerals + Noto Sans TC
+   LAYOUT: intro questions; then inputs left / result right; phones get two tabs and a sticky result bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8fb,#071823);--panel:light-dark(#ffffff,#0d2433);--ink:light-dark(#0b2230,#e8f3f9);--mute:light-dark(#4f6676,#9db4c3);
+--deep:#0a3d5c;--ice:#5fd4f5;--ice2:light-dark(#0a7fa8,#5fd4f5);--coral:#ff6f59;--line:light-dark(#d5e2ea,#1d3a4c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+.num,.big{font-family:"Inter Tight","Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+button{font-family:inherit}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--ice2);outline-offset:2px}
+/* intro */
+.intro{min-height:100vh;background:var(--deep);color:#fff;display:flex;align-items:center;justify-content:center;padding:clamp(24px,5vw,64px) max(5vw,16px);position:relative;overflow:hidden}
+.intro>svg,header>svg{position:absolute;pointer-events:none;opacity:.13}
+.intro>svg{right:-80px;bottom:-80px;width:min(70vw,520px);height:min(70vw,520px)}
+.iwrap{width:100%;max-width:780px;position:relative}
+.brand{display:flex;align-items:center;gap:clamp(14px,2vw,20px);margin-bottom:24px}
+.brand svg{width:clamp(56px,8vw,76px);height:clamp(56px,8vw,76px);flex:none;filter:drop-shadow(0 6px 18px rgba(31,163,212,.35))}
+.bw{display:flex;flex-direction:column;gap:6px}
+.bw>span{font:800 clamp(40px,6.5vw,64px)/.95 "Inter Tight",sans-serif;letter-spacing:-.025em;color:#fff}
+.bw em{font:500 clamp(12px,1.4vw,14px)/1.2 "Inter Tight","Noto Sans TC",sans-serif;font-style:normal;letter-spacing:.12em;text-transform:uppercase;color:#9fd8ee}
+:root[lang=en] .bw em .en{display:inline}
+.bw>span b{color:var(--ice);font-weight:800}
+.stepn{display:inline-block;font:700 13px "Inter Tight",sans-serif;color:#06283b;background:var(--ice);border-radius:999px;padding:2px 10px;margin-bottom:10px}
+.q{margin:0 0 6px;font-size:clamp(28px,4.4vw,42px);line-height:1.1;font-weight:900;text-wrap:balance}
+.qs{color:#cfe6f2;margin:0 0 18px}
+.step{margin-bottom:30px}.step[hidden]{display:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.choice{min-height:64px;padding:14px 16px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.04);color:#fff;font:500 17px "Noto Sans TC",sans-serif;text-align:left;cursor:pointer}
+.choice small{display:block;font-size:13px;color:#b9d6e5;margin-top:2px}
+.choice:hover{border-color:var(--ice)}
+.choice[aria-pressed=true]{background:var(--ice);border-color:var(--ice);color:#06283b;font-weight:700}
+.choice[aria-pressed=true] small{color:#0b3d5c}
+.choice .tag{display:inline-block;font-size:12px;border:1px solid currentColor;border-radius:999px;padding:0 8px;margin-left:6px;font-weight:500}
+.msg{margin:12px 0 0;color:var(--ice);font-size:15px}
+.trust{display:flex;flex-wrap:wrap;gap:10px 22px;margin:-4px 0 28px;color:#cfe6f2;font-size:14px}
+.trust b{color:#fff;font-family:"Inter Tight",sans-serif;font-size:18px;margin-right:4px}
+.go{min-height:56px;padding:12px 32px;border-radius:999px;border:0;background:var(--coral);color:#fff;font:700 18px "Noto Sans TC",sans-serif;cursor:pointer}
+.go:disabled{background:rgba(255,255,255,.18);color:rgba(255,255,255,.6);cursor:not-allowed}
+#intro[hidden],#calcView[hidden]{display:none}
+/* calc header */
+header{background:var(--deep);color:#fff;padding:clamp(20px,3.5vw,44px) max(5vw,16px) clamp(20px,3vw,30px);position:relative;overflow:hidden}
+header>svg{right:-40px;top:-30px;width:300px;height:300px}
+.back{min-height:44px;padding:6px 14px;margin-bottom:12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-size:14px;cursor:pointer}
+h1{margin:0 0 6px;font-size:clamp(28px,4.4vw,44px);line-height:1.08;text-wrap:balance;font-weight:900}
+header p{margin:0;max-width:66ch;color:#cfe6f2}
+.who{color:var(--ice);font-weight:700}
+.need{margin-top:12px;display:inline-block;background:rgba(95,212,245,.14);border:1px solid rgba(95,212,245,.4);color:#e2f6fd;border-radius:10px;padding:8px 12px;font-size:15px}
+.need[hidden]{display:none}
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.presets button{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-size:15px;cursor:pointer}
+.presets button[aria-pressed=true]{background:var(--ice);border-color:var(--ice);color:#06283b;font-weight:700}
+/* tabs (phone) */
+.tabs{display:none}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3vw,40px) max(5vw,16px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3vw,36px);align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+fieldset{border:0;margin:0 0 16px;padding:0}
+legend{font-weight:700;font-size:17px;margin-bottom:4px;color:var(--ice2)}
+.gnote{margin:0 0 6px;font-size:14px;color:var(--mute)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:10px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line)}
+.row label{font-size:15px}
+.row small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.inp{display:flex;align-items:center;gap:6px}
+.inp input{width:100%;min-height:44px;font:600 16px "Inter Tight",sans-serif;text-align:right;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.inp input:disabled{opacity:.7}
+.inp span{font-size:13px;color:var(--mute);white-space:nowrap;width:2.8em}
+.sl{grid-column:1/-1;width:100%;accent-color:var(--ice2);height:28px;margin:0}
+.quick{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
+.quick button{min-height:36px;padding:4px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font-size:14px;cursor:pointer}
+.quick button[aria-pressed=true]{border-color:var(--ice2);color:var(--ice2);font-weight:700}
+.sel{width:100%;min-height:44px;font:15px "Noto Sans TC",sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row.full{grid-template-columns:minmax(0,1fr)}
+.adv{border:1.5px solid var(--ice2);border-radius:12px;margin-top:14px;background:light-dark(#eaf7fc,#0f2e40)}
+.adv>summary{list-style:none;display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:56px;padding:10px 14px;cursor:pointer}
+.adv>summary::-webkit-details-marker{display:none}
+.advt{font-weight:700;font-size:16px;color:var(--ice2)}
+.advt small{display:block;font-weight:400;font-size:13px;color:var(--mute)}
+.chev{flex:none;font-size:14px;font-weight:700;color:light-dark(#fff,#06283b);background:var(--ice2);border-radius:999px;padding:6px 14px;white-space:nowrap}
+.adv[open] .chev{background:var(--mute)}
+.adv>fieldset{padding:4px 14px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btn{min-height:44px;padding:8px 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
+.btn.primary{background:var(--coral);border-color:var(--coral);color:#fff;font-weight:700}
+.ok{color:var(--ice2);font-size:15px;margin:10px 0 0}
+details.how{margin-top:12px;font-size:14px;color:var(--mute)}
+details.how summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:500;color:var(--ink)}
+/* results */
+.inpCard{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain}
+.toInp{display:none}
+.hero{background:var(--deep);color:#fff;border-radius:14px;padding:22px}
+.verdict{display:inline-block;font-weight:700;font-size:15px;border-radius:999px;padding:4px 12px;margin-bottom:10px}
+.verdict.yes{background:var(--ice);color:#06283b}.verdict.no{background:var(--coral);color:#fff}
+.hero .lbl{color:#cfe6f2;font-size:15px;position:relative;z-index:2;margin-bottom:4px}
+.big{font-size:clamp(40px,7vw,64px);font-weight:800;line-height:1.05;color:var(--ice);white-space:nowrap}
+.big.neg{color:var(--coral)}
+.hero .sub{color:#cfe6f2;font-size:15px;margin-top:4px}
+.bar{display:flex;height:44px;border-radius:8px;overflow:hidden;margin:8px 0;background:rgba(255,255,255,.08)}
+.bar div{height:100%;transition:width .4s}
+.legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;font-size:14px;color:#e2f1f8}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.legend b{float:right;font-family:"Inter Tight",sans-serif;white-space:nowrap}
+.summary{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--ice2);border-radius:10px;padding:12px 14px;margin-top:14px}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+#tou{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:480px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi .v{font-size:clamp(19px,2.8vw,25px);font-weight:700;white-space:nowrap}
+.kpi .k{font-size:13px;color:var(--mute)}
+h2{font-size:20px;margin:24px 0 8px}
+.tagm{font-size:12px;font-weight:500;color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:500}
+tr.cur td{font-weight:700;color:var(--ice2)}
+.scroll{overflow-x:auto}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+.fig{position:relative;height:210px;margin-top:6px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.report{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.report .head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;font-size:14px;color:var(--mute);margin-bottom:8px}
+.rgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:560px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+.rbox h3{font-size:15px;margin:0 0 6px}
+.temps{display:flex;gap:4px;align-items:flex-end;height:90px;border-bottom:1px dashed var(--coral);position:relative}
+.temps div{flex:1;background:var(--ice2);border-radius:4px 4px 0 0;position:relative}
+.temps span{position:absolute;top:-18px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--mute);white-space:nowrap}
+.limit{font-size:12px;color:var(--coral);margin-top:2px}
+.rrow{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line);font-size:15px}
+.rrow b{font-family:"Inter Tight",sans-serif;white-space:nowrap}
+.zone{margin-top:22px;background:var(--deep);color:#fff;border-radius:14px;padding:18px}
+.zone h2{margin:0 0 4px;color:#fff}
+.zone p{margin:0 0 10px;color:#cfe6f2;font-size:14px}
+.zone .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.zone .kpi{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.15)}
+.zone .kpi .v{color:var(--ice)}.zone .kpi .k{color:#cfe6f2}
+.cta{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.cta h2{margin-top:0}
+.cta form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.cta input{min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:8px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.cta .btn{grid-column:1/-1;justify-self:start}
+footer{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px) 40px;font-size:13px;color:var(--mute)}
+.mini{display:none}
+@media(max-width:860px){
+ main{grid-template-columns:minmax(0,1fr)}
+ .inpCard{position:static;max-height:none;overflow:visible}
+ .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:sticky;top:0;z-index:4;background:var(--bg);padding:10px max(5vw,16px);border-bottom:1px solid var(--line)}
+ .tabs button{min-height:44px;border-radius:999px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:15px;cursor:pointer}
+ .tabs button[aria-selected=true]{background:var(--deep);border-color:var(--deep);color:#fff;font-weight:700}
+ main[data-tab=inp] .result,main[data-tab=res] .inpCard{display:none}
+ .toInp{display:inline-flex;margin-bottom:12px}
+ .mini{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--deep);color:#fff;padding:10px max(5vw,16px);gap:14px;align-items:center;justify-content:space-between;box-shadow:0 -4px 16px rgba(0,0,0,.2)}
+ main[data-tab=res] ~ .mini{display:none}
+ .mini b{font:800 21px "Inter Tight",sans-serif;color:var(--ice);white-space:nowrap}.mini span{font-size:13px;color:#cfe6f2}
+ .mini button{min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--coral);color:#fff;font-weight:700;font-size:15px;cursor:pointer;white-space:nowrap}
+ #calcView{padding-bottom:72px}
+ .cta form{grid-template-columns:minmax(0,1fr)}
+}
+@media(prefers-reduced-motion:reduce){.bar div{transition:none}}
+
+/* view toggle */
+.hrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.pbtn{min-height:40px;padding:6px 16px;margin-top:14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-size:15px;cursor:pointer}
+.invHead{margin:30px 0 0;padding-top:18px;border-top:2px solid var(--line);font-size:22px}
+.invHead small{display:block;font-size:14px;font-weight:400;color:var(--mute);margin-top:2px}
+/* advice */
+.advice{background:light-dark(#fff8ec,#2a2213);border:1.5px solid #f0b45a;border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.advice h2{margin:0 0 8px;font-size:18px}
+.advice ol{margin:0;padding-left:1.3em}
+.advice li{margin:6px 0}
+.advice b{color:light-dark(#9a4b00,#f6c27a)}
+/* equipment estimator */
+.equip{grid-column:1/-1;background:var(--bg);border:1px dashed var(--ice2);border-radius:10px;padding:10px 12px;margin:6px 0}
+.equip p{margin:0 0 6px;font-size:14px;font-weight:700;color:var(--ice2)}
+.eqrow{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;font-size:15px}
+.stp{display:inline-flex;align-items:center;gap:4px}
+.stp button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);font-size:20px;cursor:pointer}
+.stp output{min-width:2.2em;text-align:center;font:700 18px "Inter Tight",sans-serif}
+.eqres{font-size:14px;color:var(--mute);margin-top:4px}
+/* tips */
+.tip{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;margin-left:4px;border-radius:50%;border:1.5px solid currentColor;background:transparent;color:var(--ice2);font:700 12px "Inter Tight",sans-serif;cursor:pointer;vertical-align:1px;padding:0}
+.hero .tip{color:var(--ice)}
+.tipt{display:none;font-size:13px;line-height:1.45;margin-top:6px;padding:8px 10px;border-radius:8px;background:light-dark(#eaf7fc,#0f2e40);color:var(--ink);font-weight:400}
+.tipt.on{display:block}
+.hero .tipt{background:rgba(255,255,255,.12);color:#fff}
+/* more */
+details.more{margin-top:18px;border-top:1px solid var(--line)}
+details.more>summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:17px;color:var(--ice2)}
+details.more>summary::-webkit-details-marker{display:none}
+details.more>summary span{font-size:14px;background:var(--ice2);color:light-dark(#fff,#06283b);border-radius:999px;padding:4px 12px}
+/* presentation */
+.pres{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:20;background:#06283b;color:#fff;border-radius:999px;padding:8px 10px 8px 18px;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.35);max-width:calc(100vw - 24px)}
+body.present .pres{display:flex}
+body.present .mini{display:none!important}
+.pres .lab{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.pres .lab small{display:block;font-size:12px;color:#b9d6e5;overflow:hidden;text-overflow:ellipsis}
+.pres .lab b{color:var(--ice);font-family:"Inter Tight",sans-serif;margin-right:6px}
+.pres button{min-height:40px;padding:6px 14px;border-radius:999px;border:0;font-size:14px;cursor:pointer;white-space:nowrap}
+.pres .nx{background:var(--coral);color:#fff;font-weight:700}.pres .pv{background:rgba(255,255,255,.15);color:#fff}.pres .ex{background:transparent;color:#cfe6f2}
+.spot{outline:4px solid var(--coral)!important;outline-offset:6px;border-radius:12px;transition:outline-color .3s}
+@media(prefers-reduced-motion:reduce){.spot{transition:none}}
+
+.about{margin:-6px 0 28px}
+.tag{margin:0 0 12px;font-size:clamp(17px,2vw,20px);color:#e2f1f8;max-width:60ch}
+.tag b{color:var(--ice)}
+.how3{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.how3 li{display:flex;gap:8px;align-items:center;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:10px;padding:10px 12px;font-size:14px;color:#e2f1f8}
+.how3 b{flex:none;width:26px;height:26px;border-radius:50%;background:var(--ice);color:#06283b;display:grid;place-items:center;font:800 14px "Inter Tight",sans-serif}
+@media(max-width:600px){.how3{grid-template-columns:minmax(0,1fr)}}
+
+.gorow{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.gohint{font-size:14px;color:#b9d6e5}
+.gohint[hidden]{display:none}
+body.present .inpCard{max-height:none;overflow:visible;position:static}
+
+.en{display:none}
+:root[lang=en] .en{display:inline}
+:root[lang=en] .zh{display:none}
+.langsw{position:absolute;top:12px;right:12px;z-index:40;display:flex;background:#06283b;border:1.5px solid rgba(255,255,255,.35);border-radius:999px;padding:3px;gap:2px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.langsw button{min-height:36px;min-width:52px;padding:4px 12px;border:0;border-radius:999px;background:transparent;color:#cfe6f2;font:600 14px "Inter Tight","Noto Sans TC",sans-serif;cursor:pointer}
+.langsw button[aria-pressed=true]{background:#5fd4f5;color:#06283b}
+@media(max-width:640px){.intro{padding-top:68px}header{padding-top:64px}.langsw button{min-width:46px;padding:4px 10px}}
+p.tag{font-size:clamp(14px,2.05vw,18px);max-width:none}
+@media(min-width:641px){:root:not([lang=en]) p.tag{white-space:nowrap}}
+.langsw button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+#presBtn2,.hrow,#pres,#invHead,#zoneBox,#csBox{display:none!important}
+.row:has(#cost),.row:has(#batch),.row:has(#onb),.row:has(#route){display:none!important}
+
+#needBanner,#summary{display:none!important}
+.presets[hidden]{display:none}
+.chg{margin-left:8px;min-height:32px;padding:2px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.5);background:transparent;color:#fff;font-size:14px;cursor:pointer;vertical-align:middle}
+.chg:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.cost2{margin:6px 0 14px;border:1.5px dashed #b9d9e6;border-radius:14px;background:#f6fbfd}
+.cost2>summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center}
+.cost2>summary::-webkit-details-marker{display:none}
+.cost2 .c2t{font-weight:700;color:var(--deep);font-size:17px}
+.cost2 #c2s{grid-column:1;font-size:14px;color:var(--mute);line-height:1.5}
+.cost2 .c2e{grid-column:2;grid-row:1/3;padding:6px 14px;border-radius:999px;background:var(--deep);color:#fff;font-size:14px;font-weight:600}
+.cost2[open] .c2e .o{display:none}.cost2:not([open]) .c2e .c{display:none}
+.cost2 fieldset{border:0;margin:0;padding:0 16px 8px}.cost2 legend,.cost2 .gnote{display:none}
+.kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:520px){.kpis.k3{grid-template-columns:1fr 1fr}.kpis.k3>div:last-child{grid-column:1/-1}}
+
+.guar{display:inline-flex;align-items:center;gap:8px;margin-top:12px;padding:7px 14px 7px 10px;border-radius:999px;background:rgba(95,212,245,.16);border:1.5px solid var(--ice);color:#fff;font-weight:700;font-size:15px}
+.guar svg{width:20px;height:20px;flex:none}
+.faq{margin-top:22px}
+.faq h2{margin:0 0 10px}
+.faq details{background:var(--panel);border:1px solid var(--line);border-radius:12px;margin-bottom:8px}
+.faq summary{list-style:none;cursor:pointer;padding:14px 44px 14px 16px;font-weight:700;color:var(--ink);position:relative;min-height:48px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:22px;font-weight:500;color:var(--mute)}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:0;padding:0 16px 14px;color:var(--mute);line-height:1.7}
+.faq summary:focus-visible{outline:3px solid var(--ice);outline-offset:2px;border-radius:12px}
+
+.behint{grid-column:1/-1;margin:2px 0 0;font-size:14px;font-weight:600;padding:8px 12px;border-radius:10px}
+.behint.ok{background:#e6f6ee;color:#17663f}.behint.bad{background:#fdecea;color:#a3271b}
+</style>
+</head>
+<body>
+<div class="langsw" role="group" aria-label="Language"><button type="button" data-l="zh" aria-pressed="true">中文</button><button type="button" data-l="en" aria-pressed="false">EN</button></div>
+<section class="intro" id="intro">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M50 8v84M13.6 29l72.8 42M13.6 71l72.8-42"/><path d="M42 14l8 8 8-8M42 86l8-8 8 8M17 41l11-3-3-11M83 59l-11 3 3 11M17 59l11 3-3 11M83 41l-11-3 3-11"/></g></svg>
+  <div class="iwrap">
+    <div class="brand" aria-label="CoolShare"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="csg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cecff"/><stop offset="1" stop-color="#1fa3d4"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#csg)"/><rect x="1" y="1" width="62" height="62" rx="17" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><g fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32.00 39.50L32.00 55.00M38.71 47.07L32.00 45.00L25.29 47.07M37.75 53.44L32.00 51.60L26.25 53.44M25.50 35.75L12.08 43.50M22.30 45.35L20.74 38.50L15.59 33.72M16.30 47.70L15.03 41.80L10.56 37.75M25.50 28.25L12.08 20.50M15.59 30.28L20.74 25.50L22.30 18.65M10.56 26.25L15.03 22.20L16.30 16.30" stroke="#06283b"/><path d="M32.00 24.50L32.00 9.00M25.29 16.93L32.00 19.00L38.71 16.93M26.25 10.56L32.00 12.40L37.75 10.56M38.50 28.25L51.92 20.50M41.70 18.65L43.26 25.50L48.41 30.28M47.70 16.30L48.97 22.20L53.44 26.25M38.50 35.75L51.92 43.50M48.41 33.72L43.26 38.50L41.70 45.35M53.44 37.75L48.97 41.80L47.70 47.70" stroke="#fff"/><polygon points="32.00,27.40 35.98,29.70 35.98,34.30 32.00,36.60 28.02,34.30 28.02,29.70" stroke="#fff" stroke-width="2.6"/></g></svg><div class="bw"><span lang="en">Cool<b>Share</b></span><em><span class="zh">冷凍節能・省多少，分多少</span><span class="en">Refrigeration savings, shared</span></em></div></div>
+    <div class="about">
+      <p class="tag"><span class="zh">幫食品業者的冷凍設備省電。先量用電、再改善，<b>分成只按驗證後省下的電費計算</b>。</span><span class="en">Helping food businesses cut refrigeration power costs. Measure first, then improve — <b>our share is based only on verified savings</b>.</span></p>
+      <ol class="how3"><li><b>1</b><span class="zh">量測冷凍設備用電和溫度</span><span class="en">Measure freezer power use and temperature</span></li><li><b>2</b><span class="zh">改善設備、調整電價方案</span><span class="en">Improve equipment and switch tariff plans</span></li><li><b>3</b><span class="zh">每月驗證省多少，再分成</span><span class="en">Verify savings monthly, then share them</span></li></ol>
+    </div>
+    <div class="step" id="s1">
+      <span class="stepn">1 / 2</span>
+      <h1 class="q"><span class="zh">你有節能需求嗎？</span><span class="en">Do you need to save energy?</span></h1>
+      <p class="qs"><span class="zh">冷凍庫和冷凍冷藏櫃 24 小時運轉，但整店電費混在一起，很難知道哪台設備最耗電、改善值不值得。</span><span class="en">Freezers and fridges run 24/7, but one bill mixes everything — it is hard to know which unit uses the most, or whether upgrades are worth it.</span></p>
+      <div class="choices" id="needs">
+        <button type="button" class="choice" data-v="yes" aria-pressed="false"><span class="zh">有，我想省電費</span><span class="en">Yes, I want to cut my bill</span><small><span class="zh">電費越來越高</span><span class="en">My bill keeps rising</span></small></button>
+        <button type="button" class="choice" data-v="maybe" aria-pressed="false"><span class="zh">不確定</span><span class="en">Not sure</span><small><span class="zh">想先看看能省多少</span><span class="en">Show me what I could save</span></small></button>
+        <button type="button" class="choice" data-v="no" aria-pressed="false"><span class="zh">目前沒有</span><span class="en">Not right now</span><small><span class="zh">設備還算新</span><span class="en">My equipment is fairly new</span></small></button>
+      </div>
+      <p class="msg" id="needMsg" aria-live="polite"></p>
+    </div>
+    <div class="step" id="s2" hidden>
+      <span class="stepn">2 / 2</span>
+      <h2 class="q" style="font-size:clamp(24px,3.6vw,34px)"><span class="zh">你是…</span><span class="en">You are a…</span></h2>
+      <p class="qs"><span class="zh">選擇最接近的業者類型，我們會帶入示範數字。</span><span class="en">Pick the closest business type and we will fill in sample numbers.</span></p>
+      <div class="choices" id="types"></div>
+    </div>
+    
+    <div class="gorow"><button type="button" class="go" id="go" disabled><span class="zh">進入試算</span><span class="en">Start calculator</span></button><span class="gohint" id="goHint">請先回答上面兩題</span></div>
+    <button type="button" class="pbtn" id="presBtn2" style="margin-top:22px"><span class="zh">▶ 簡報模式</span><span class="en">▶ Presentation mode</span></button>
+  </div>
+</section>
+
+<div id="calcView" hidden>
+<header>
+  <svg viewBox="0 0 100 100" aria-hidden="true"><g stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none"><path d="M50 8v84M13.6 29l72.8 42M13.6 71l72.8-42"/><path d="M42 14l8 8 8-8M42 86l8-8 8 8M17 41l11-3-3-11M83 59l-11 3 3 11M17 59l11 3-3 11M83 41l-11-3 3-11"/></g></svg>
+  <button type="button" class="back" id="back"><span class="zh">← 重新選擇</span><span class="en">← Start over</span></button>
+  <h1><span class="zh">CoolShare 節能試算</span><span class="en">CoolShare Savings Calculator</span></h1>
+  <p><span class="zh">你是：</span><span class="en">You are: </span><span class="who" id="who">中央廚房</span><button type="button" class="chg" id="chg" aria-expanded="false"><span class="zh">更換</span><span class="en">Change</span></button></p>
+  <p style="margin-top:6px"><span class="zh">填入冷凍設備電費，看改善後你每年能省下多少錢。</span><span class="en">Enter your refrigeration bill to see how much you save each year after the upgrade.</span></p>
+  <div class="guar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="#5fd4f5"/><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#06283b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="zh">沒省電，不收分成</span><span class="en">No savings, no share fee</span></div>
+  <div class="need" id="needBanner" hidden></div>
+  <div class="presets" id="presets" hidden role="group" aria-label="業者類型"></div>
+  <div class="hrow"><button type="button" class="pbtn" id="presBtn"><span class="zh">▶ 簡報模式</span><span class="en">▶ Presentation mode</span></button></div>
+</header>
+
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tInp" aria-selected="true"><span class="zh">填寫資料</span><span class="en">Your info</span></button><button type="button" role="tab" id="tRes" aria-selected="false"><span class="zh">看能省多少</span><span class="en">See savings</span></button></div>
+<main id="main" data-tab="inp">
+  <section class="card inpCard" aria-label="輸入條件">
+    <form id="f" autocomplete="off"></form>
+    <div class="tools"><button type="button" class="btn" id="reset"><span class="zh">還原示範數字</span><span class="en">Reset sample values</span></button><button type="button" class="btn" id="copy"><span class="zh">複製試算結果</span><span class="en">Copy results</span></button></div>
+    <p class="ok" id="copyMsg" aria-live="polite"></p>
+    <details class="how"><summary><span class="zh">計算方式</span><span class="en">How it is calculated</span></summary>
+      <p><span class="en">Bill savings = bill before − bill after, using the selected tariff (tiered rates by monthly block for small shops; summer/non-summer weighting for low-voltage). CoolShare share = bill savings × share rate, charged only during the contract and only when savings are verified. Kept per year = bill savings − share − loan repayment − extra maintenance; the first year also deducts the upfront payment and loan fee. Break-even saving rate = the saving rate at which the amount kept is zero.</span><span class="zh">節省電費＝改善前電費－改善後電費，依所選電價方案計算（表燈營業用依累進級距，低壓電力依夏月與非夏月用電比重）。CoolShare 分成＝節省電費 × 分成比例，合作期內收取，沒省電就不收。店家每年淨留存＝節省電費－分成－貸款本息－新增維護。首年另扣自備款與手續費。損益兩平節電率＝店家淨留存為 0 時的節電率。</span></p>
+    </details>
+  </section>
+
+  <section class="result" id="res" aria-live="polite">
+    <button type="button" class="btn toInp" id="toInp"><span class="zh">← 修改資料</span><span class="en">← Edit info</span></button>
+    <div class="advice" id="adviceBox"><h2><span class="zh">給你的建議</span><span class="en">Recommendations</span></h2><ol id="advice"></ol></div>
+    <div class="hero" id="heroBox">
+      <div class="verdict" id="verdict"></div>
+      <div class="lbl"><span class="zh">扣掉所有費用，你每年實際省下</span><span class="en">What you actually save each year, after all costs</span><button type="button" class="tip" aria-label="說明">?</button><span class="tipt"><span class="zh">每年省下的電費，扣掉付給 CoolShare、還貸款和保養費之後，你口袋實際多出來的錢。</span><span class="en">Yearly bill savings minus the CoolShare fee, loan repayment and maintenance — the money you actually keep.</span></span></div>
+      <div class="big num" id="net">—</div>
+      <div class="sub" id="netSub"></div>
+      <div class="lbl" id="barCap" style="margin-top:16px"></div>
+      <div class="bar" id="bar" aria-hidden="true"></div>
+      <div class="legend" id="leg"></div>
+    </div>
+    <div class="summary" id="summary"></div>
+    <div class="kpis k3" id="kpis"></div>
+    <h2><span class="zh">每月你會收到的月報</span><span class="en">The monthly report you receive</span><span class="tagm"><span class="zh">示意</span><span class="en">Sample</span></span></h2>
+    <div class="report" id="reportBox">
+      <div class="head"><span id="rTitle"></span><span><span class="zh">省多少電・溫度是否達標・當期分多少</span><span class="en">Power saved · Temperature on target · Share this month</span></span></div>
+      <div class="rgrid">
+        <div class="rbox"><h3><span class="zh">本期驗證後節電</span><span class="en">Verified savings this period</span></h3><div id="rRows"></div></div>
+        <div class="rbox"><h3><span class="zh">冷凍庫每日最高溫（前 7 天）</span><span class="en">Daily max freezer temperature (first 7 days)</span></h3><div class="temps" id="temps"></div><div class="limit"><span class="zh">虛線：專案設定上限 −18°C</span><span class="en">Dashed line: project limit −18°C</span></div></div>
+      </div>
+      <p class="note"><span class="zh">月報數字依你的輸入，以模擬的十二個月用電分布換算；溫度為示意資料。</span><span class="en">Figures follow your inputs using a simulated 12-month usage profile; temperatures are illustrative.</span></p>
+    </div>
+
+
+    <details class="more" id="more"><summary><span class="zh">看更多分析</span><span class="en">More analysis</span><span id="moreLbl"><span class="zh">展開 ▾</span><span class="en">Expand ▾</span></span></summary>
+    <h2><span class="zh">節電率敏感度</span><span class="en">Saving-rate sensitivity</span><span class="tagm"><span class="zh">估算</span><span class="en">Estimate</span></span></h2>
+    <div class="scroll"><table id="sens"></table></div>
+    <p class="note" id="sensNote"></p>
+
+
+    <h2><span class="zh">十年累計現金流（店家）</span><span class="en">10-year cumulative cash flow (business)</span><span class="tagm"><span class="zh">估算</span><span class="en">Estimate</span></span></h2>
+    <div class="fig"><svg id="chart" role="img" aria-label="店家十年累計現金流"></svg></div>
+    <p class="note" id="chartNote"></p>
+
+    </details>
+
+    <div id="touBox"><h2><span class="zh">換電價方案也能省錢</span><span class="en">Save by switching tariff plans</span><span class="tagm"><span class="zh">估算</span><span class="en">Estimate</span></span><button type="button" class="tip" aria-label="說明">?</button><span class="tipt"><span class="zh">時間電價依時段計價：平日晚上到早上和週末是「離峰」，每度只要約 2 元。冷凍設備 24 小時運轉，約一半以上用電落在離峰。</span><span class="en">Time-of-use rates vary by hour: weekday nights and weekends are off-peak at about NT$2/kWh. Freezers run 24/7, so over half of their usage falls off-peak.</span></span></h2>
+    <p class="note" style="margin-top:0"><span class="zh">不用換設備：比較你現在的電價（累進電價）和台電的時間電價，看哪一種一年付比較少。冷凍設備晚上和週末也在運轉，這些時段電價便宜，換方案常常就能省下一筆。</span><span class="en">No new equipment needed: compare your current tiered rate with Taipower time-of-use plans to see which costs less per year. Freezers also run at night and on weekends, when power is cheap, so switching plans often saves money.</span></p>
+    <div class="kpis" id="tou"></div>
+    <p class="note" id="touNote"></p></div>
+
+    <h2 class="invHead" id="invHead"><span class="zh">給投資人：CoolShare 怎麼賺錢</span><span class="en">For investors: how CoolShare makes money</span><small><span class="zh">以下是 CoolShare 的服務成本與收益，店家可略過</span><span class="en">CoolShare service costs and revenue — businesses can skip this part</span></small></h2>
+    <div class="zone" id="zoneBox" style="margin-top:12px">
+      <h2><span class="zh">商圈集中服務</span><span class="en">Cluster service (shared route)</span><span class="tagm" style="color:#cfe6f2;border-color:rgba(255,255,255,.3)"><span class="zh">估算</span><span class="en">Estimate</span></span></h2>
+      <p id="zoneSub"></p>
+      <div class="kpis" id="zone"></div>
+    </div>
+
+    <div id="csBox"><h2><span class="zh">CoolShare 單場收益（給投資人）</span><span class="en">CoolShare revenue per site (for investors)</span><span class="tagm"><span class="zh">估算</span><span class="en">Estimate</span></span></h2>
+    <div class="kpis" id="cs"></div>
+    <p class="note" id="csNote"></p></div>
+
+    <div class="faq" id="faq"><h2><span class="zh">常見問題</span><span class="en">FAQ</span></h2><details><summary><span class="zh">要付哪些費用？</span><span class="en">What do I pay?</span></summary><p><span class="zh">預約和用電初篩都免費。初篩後如果適合做，會先告訴你場域等級和費用，你同意後才進行現場健檢：中小型場域（冷凍設備年用電 50 萬度以下，表燈或低壓供電）健檢費 6,000 元；大型場域（年用電超過 50 萬度、高壓供電，或多台機組的冷凍倉儲）診斷費約 5 萬元。施工後，每月只按驗證省下的電費收 20% 分成，沒省電的月份不收。</span><span class="en">Booking and the initial energy screening are free. If your site is a good fit, we tell you its size category and fee first, and the on-site check starts only after you agree: NT$6,000 for small and mid-size sites (refrigeration under 500,000 kWh a year, on lighting or low-voltage supply), or about NT$50,000 for a diagnosis at large sites (over 500,000 kWh a year, high-voltage supply, or cold storage with multiple units). After the upgrade we take 20% of verified savings each month, and nothing in months with no savings.</span></p></details><details><summary><span class="zh">施工需要停機嗎？</span><span class="en">Do you need to shut down my equipment?</span></summary><p><span class="zh">原則上不用整體停機。門封、保溫、冷凝器清潔、除霜控制這類改善，多半可以分區進行，或排在離峰、非營業時段施工。少數需要短暫停機的項目，會先和你約好時間，並安排貨品暫存。</span><span class="en">Usually not. Door seals, insulation, condenser cleaning and defrost control can mostly be done one zone at a time, or off-peak and outside business hours. For the few jobs that need a short stop, we agree the time with you first and arrange temporary storage for your goods.</span></p></details><details><summary><span class="zh">合約要簽多久？</span><span class="en">How long is the contract?</span></summary><p><span class="zh">一般是 5 年。這 5 年內，每個月依驗證後省下的電費收 20%；那個月沒省到電，就不收。合約結束後，省下的電費全部歸你。</span><span class="en">Typically 5 years. During that time we take 20% of the verified savings each month; if a month shows no savings, we charge nothing. After the contract ends, all the savings are yours.</span></p></details><details><summary><span class="zh">可以提前解約嗎？</span><span class="en">Can I end the contract early?</span></summary><p><span class="zh">可以。解約方式會在簽約前寫清楚：CoolShare 的分成從解約當月起停止收取；改善工程的貸款，依你和銀行或租賃業者的原約定繼續還或一次結清。</span><span class="en">Yes. The terms are written into the contract before you sign: the CoolShare share stops from the month you end it, and any upgrade loan is repaid or settled under your original agreement with the bank or lessor.</span></p></details><details><summary><span class="zh">用電資料會怎麼使用？</span><span class="en">How is my energy data used?</span></summary><p><span class="zh">只用來計算節電成果和產生月報。沒有你的同意，不會提供給其他人；如果要拿去申請綠色貸款或補助，也會先問過你。合約結束後，你可以要求刪除資料。</span><span class="en">Only to calculate savings and produce your monthly report. It is never shared without your consent; if it is needed for a green loan or subsidy application, we ask you first. After the contract ends, you can ask us to delete it.</span></p></details></div>
+    <div class="cta" id="ctaBox">
+      <h2><span class="zh">預約用電初篩</span><span class="en">Book a free energy check</span></h2>
+      <form id="book">
+        <input id="bName" placeholder="店名" aria-label="店名" required>
+        <input id="bTel" placeholder="聯絡電話" aria-label="聯絡電話" inputmode="tel" required>
+        <input id="bLine" placeholder="LINE ID（選填）" aria-label="LINE ID（選填）" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button type="submit" class="btn primary"><span class="zh">送出預約</span><span class="en">Submit</span></button>
+      </form>
+      <p class="ok" id="bookMsg" aria-live="polite"></p>
+    </div>
+  </section>
+</main>
+<footer><p style="margin:0;font-weight:700;color:var(--ink)"><span class="zh">試算結果僅供參考，實際以現場量測與報價為準。</span><span class="en">Results are estimates only; actual figures depend on on-site measurement and quotes.</span></p></footer>
+
+<div class="mini" id="mini"><div><span><span class="zh">每年實際省下</span><span class="en">You save / yr</span></span><br><b id="miniNet">—</b></div><div><span><span class="zh">回本門檻</span><span class="en">Break-even</span></span><br><b id="miniBe">—</b></div><button type="button" id="miniGo"><span class="zh">看能省多少 →</span><span class="en">See savings →</span></button></div>
+</div>
+
+<div class="pres" id="pres" role="region" aria-label="簡報模式"><span class="lab" id="presLab"></span><button type="button" class="pv" id="presPrev"><span class="zh">上一步</span><span class="en">Back</span></button><button type="button" class="nx" id="presNext">下一步</button><button type="button" class="ex" id="presExit"><span class="zh">結束</span><span class="en">Exit</span></button></div>
+<script>
+{
+let LANG='zh';try{if(localStorage.getItem('cs-lang')==='en')LANG='en';}catch(e){}
+const tr=(z,e)=>LANG==='en'?e:z;
+const bi=(z,e)=>`<span class="zh">${z}</span><span class="en">${e}</span>`;
+const EN={"中央廚房":"Central kitchen","食品加工廠":"Food processing plant","生鮮冷凍食品店":"Fresh & frozen food store","市場攤商":"Market stall","大型冷凍庫":"Large cold storage"};
+const nm=k=>tr(k,EN[k]||k);
+const fields=[
+ {g:"① 冷凍冷藏設備用電",ge:"① Refrigeration power use",note:"只算冷凍庫和冷凍冷藏櫃，不含空調、照明",ne:"Freezers and fridges only — excludes A/C and lighting",items:[
+  ["bill","每月設備電費","元","看電費單估一下就好，會自動換算成度數",32933,100,"Monthly equipment bill","NT$","A rough figure from your bill is fine — we convert it to kWh"],
+  ["kwh","一年用電","度","知道度數的話也可以直接填",100000,1000,"Annual usage","kWh","Or enter kWh directly if you know it"],
+  ["save","預計節電率","%","門封、保溫、散熱、除霜控制，示範 15%",15,0.5,"Expected saving rate","%","Door seals, insulation, condenser, defrost control; sample 15%"]]},
+ {g:"② 改善費用與付款",ge:"② Upgrade cost & payment",note:"場勘後會正式報價，這裡先用示範數字",ne:"A formal quote follows the site survey; sample values shown",items:[
+  ["invest","改善工程費","萬元","既有主機改善約 12～20 萬元",16,0.5,"Upgrade cost","×NT$10k","Retrofitting existing units ≈ NT$120k–200k"],
+  ["ltv","貸款成數","%","向銀行或租賃業者申請，其餘自備",80,5,"Loan share","%","Financed by a bank or lessor; the rest paid upfront"]]},
+ {g:"電價",ge:"Electricity tariff",items:[
+  ["price","平均電價","元／度","依電價方案自動計算；選「自訂」才能修改",3.95,0.01,"Average price","NT$/kWh","Set by the tariff plan; editable only under “Custom”"],
+  ["ss","夏月用電占比","%","冷凍設備夏天較耗電，示範 39%",39.1,0.1,"Summer share of usage","%","Freezers use more in summer; sample 39%"],
+  ["off","離峰用電占比","%","時間電價用；24 小時運轉約 55%",55,1,"Off-peak share of usage","%","For time-of-use plans; 24/7 operation ≈ 55%"]]},
+ {g:"貸款與補助",ge:"Loan & subsidy",items:[
+  ["rate","貸款年利率","%","",3,0.1,"Loan interest rate","%",""],
+  ["yrs","還款年限","年","按月等額本息",5,1,"Repayment term","yrs","Equal monthly installments"],
+  ["fee","一次性手續費","元","",2000,100,"One-time loan fee","NT$",""],
+  ["sub","補助金額","萬元","基準不計補助，有申請到再填",0,0.5,"Subsidy","×NT$10k","Not in the baseline; enter if granted"]]},
+ {g:"CoolShare 收費",ge:"CoolShare fees",items:[
+  ["share","節能分成","%","驗證後省下電費的比例",20,1,"Savings share","%","Share of verified bill savings"],
+  ["term","合作期","年","",5,1,"Contract term","yrs",""],
+  ["maint","改善後新增保養","元／年","只算這次改善多出來的保養，原本的保養不重複計算",6000,500,"Added maintenance","NT$/yr","Only upkeep added by the upgrade; existing maintenance is not counted"],
+  ["cost","單場服務成本","元／年","獨立到場；商圈集中可降低",7500,100,"Service cost per site","NT$/yr","Individual visits; lower with cluster service"],
+  ["batch","商圈集中成本","元／年","同路線至少 5 場",4800,100,"Cluster service cost","NT$/yr","At least 5 sites on one route"],
+  ["onb","新案導入成本","元","設定、驗收與設備攤提",6000,100,"Onboarding cost","NT$","Setup, acceptance and equipment amortization"],
+  ["route","同路線場域數","場","",5,1,"Sites on the same route","sites",""]]},
+ {g:"減碳",ge:"Carbon",items:[
+  ["ef","電力排碳係數","kg/度","2025 年公告係數",0.466,0.001,"Grid emission factor","kg/kWh","2025 official factor"]]}
+];
+const presets={
+ "中央廚房":{kwh:100000,save:15,invest:16,plan:"lv",route:1,tip:"冷凍庫＋多台冷凍冷藏櫃",te:"Walk-in freezer + several cabinets"},
+ "食品加工廠":{kwh:200000,save:15,invest:20,maint:12000,plan:"lv",route:1,tip:"冷凍加工、冷凍冷藏庫",te:"Frozen processing, cold rooms"},
+ "生鮮冷凍食品店":{kwh:60000,save:15,invest:12,plan:"biz",route:5,tip:"冷凍水產、肉品、冷凍食品",te:"Frozen seafood, meat, frozen foods"},
+ "市場攤商":{kwh:30000,save:12,invest:8,plan:"biz",route:5,tip:"冷凍水產、肉品、熟食大戶",te:"Frozen seafood, meat, large deli stalls"},
+ "大型冷凍庫":{kwh:1320000,save:12,invest:150,maint:50000,plan:"custom",price:4.24,route:1,tip:"冷凍倉儲、低溫物流",te:"Cold warehousing, cold-chain logistics"}
+};
+const base={};fields.forEach(g=>g.items.forEach(i=>base[i[0]]=i[4]));
+const SL={bill:[2000,200000],save:[3,30],invest:[2,50]};
+const f=document.getElementById('f');
+const FMT=['bill','kwh','fee','maint','cost','batch','onb'];
+const TIPS={be:["至少要省這麼多電，扣掉付給 CoolShare、還貸款和保養費之後才能回本。","You need to save at least this much so the CoolShare fee, loan repayment and maintenance are covered."],save:["改善後比改善前少用多少電。門封、保溫、散熱、除霜控制等改善，一般約省 5%～15%。","How much less power is used after the upgrade. Seals, insulation, condenser and defrost fixes typically save 5%–15%."],ltv:["改善費用有幾成向銀行或租賃業者分期，其餘自己先付（自備款）。","The share of the upgrade cost financed by a bank or lessor; the rest is paid upfront."],off:["平日晚上到早上與週末屬於離峰，電價較便宜。冷凍設備 24 小時運轉，約 55% 用電落在離峰。","Weekday nights and weekends are off-peak and cheaper. Freezers run 24/7, so about 55% of usage is off-peak."],share:["CoolShare 只收「驗證後省下的電費」的固定比例；沒省電，當期就不收。","CoolShare only takes a fixed share of verified bill savings; no savings, no charge that month."],bill:["只算冷凍庫和冷凍冷藏櫃的電費，不含空調、照明。不知道的話，可以用下面的設備數量估算。","Freezer and fridge electricity only, excluding A/C and lighting. If unsure, estimate from your equipment below."]};
+const tipH=k=>TIPS[k]?`<button type="button" class="tip" aria-label="Help">?</button><span class="tipt">${bi(TIPS[k][0],TIPS[k][1])}</span>`:'';
+const EQ=`<div class="equip" id="equip"><p>${bi("不知道電費？用設備數量估算","Don&#39;t know your bill? Estimate from equipment")}</p>
+ <div class="eqrow"><span>${bi("冷凍庫（步入式）","Walk-in freezers")}</span><span class="stp"><button type="button" data-e="walk" data-d="-1" aria-label="減少冷凍庫">−</button><output id="eWalk">1</output><button type="button" data-e="walk" data-d="1" aria-label="增加冷凍庫">＋</button></span></div>
+ <div class="eqrow"><span>${bi("冷凍冷藏櫃","Freezer / fridge cabinets")}</span><span class="stp"><button type="button" data-e="cab" data-d="-1" aria-label="減少冷凍冷藏櫃">−</button><output id="eCab">4</output><button type="button" data-e="cab" data-d="1" aria-label="增加冷凍冷藏櫃">＋</button></span></div>
+ <div class="eqres" id="eqRes"></div>
+ <button type="button" class="btn" id="eqGo" style="margin-top:6px">${bi("帶入估算","Use estimate")}</button></div>`;
+const row=([id,l,u,h,v,s,le,ue,he])=>`<div class="row"><label for="${id}">${bi(l,le)}${tipH(id)}${h?`<small>${bi(h,he)}</small>`:''}</label><div class="inp"><input id="${id}" type="${FMT.includes(id)?'text':'number'}" inputmode="${FMT.includes(id)?'numeric':'decimal'}" step="${s}" min="0" value="${v}"><span>${bi(u,ue)}</span></div>${SL[id]?`<input class="sl" type="range" data-for="${id}" min="${SL[id][0]}" max="${SL[id][1]}" step="${s}" value="${v}" aria-label="${le} slider">`:''}${id==='kwh'?EQ:''}${id==='save'?`<div class="quick" id="qs">${[5,10,15,20].map(x=>`<button type="button" data-s="${x}">${x}%</button>`).join('')}</div><p class="behint" id="beHint"></p>`:''}</div>`;
+const fs=g=>`<fieldset><legend>${bi(g.g,g.ge)}</legend>${g.note?`<p class="gnote">${bi(g.note,g.ne)}</p>`:''}${g.items.map(row).join('')}</fieldset>`;
+f.innerHTML=fs(fields[0])+`<details class="cost2" id="cost2"><summary><span class="c2t">${bi('② 改善費用與付款','② Upgrade cost & payment')}</span><span id="c2s"></span><span class="c2e"><span class="o">${bi('修改','Edit')}</span><span class="c">${bi('收合','Close')}</span></span></summary>${fs(fields[1])}</details>`+`<details class="adv"><summary><span class="advt">${bi("進階設定","Advanced settings")}<small>${bi("電價方案、貸款、補助、CoolShare 收費","Tariff plan, loan, subsidy, CoolShare fees")}</small></span><span class="chev" aria-hidden="true">${bi("展開 ▾","Expand ▾")}</span></summary>${fields.slice(2).map(fs).join('')}</details>`;
+const $=id=>document.getElementById(id);
+const g=id=>Math.max(0,parseFloat(String($(id).value).replace(/,/g,''))||0);
+const fmtInputs=()=>FMT.forEach(id=>{const el=$(id);if(el&&document.activeElement!==el)el.value=g(id).toLocaleString('zh-TW',{maximumFractionDigits:0});});
+const fmt=(n,d=0)=>n.toLocaleString('zh-TW',{maximumFractionDigits:d,minimumFractionDigits:d});
+const money=n=>(n<0?'−':'')+(LANG==='en'?'NT$':'$')+fmt(Math.abs(Math.round(n)));
+const wan=n=>(n<0?'−':'')+fmt(Math.abs(n)/10000,1)+' 萬';
+const kwhU=()=>tr(' 度',' kWh');
+// 台電電價
+const TIERS=[[330,2.71,2.28],[700,3.76,3.10],[1500,4.46,3.61],[3000,7.08,5.56],[Infinity,7.43,5.83]];
+const PLANS={lv:["低壓電力非時間（契約未滿 100 瓩）","Low-voltage, non-TOU (contract < 100 kW)"],biz:["表燈營業用（小店，依用電量累進）","Commercial lighting, tiered (small shops)"],tou:["表燈簡易型時間電價（二段式）","Simple time-of-use (two-tier)"],tou3:["表燈簡易型時間電價（三段式）","Simple time-of-use (three-tier)"],ind:["高壓／產業用電（平均電價）","High-voltage / industrial (average)"],custom:["自訂電價","Custom price"]};
+const planOpts=()=>Object.entries(PLANS).map(([k,v])=>`<option value="${k}">${tr(v[0],v[1])}</option>`).join('');
+const TOU={base:75,pk:[5.16,4.93],op:[2.06,1.99],over:2000,add:1.04};
+const monthBill=(m,su)=>{let b=0,p=0;for(const [cap,a,c] of TIERS){if(m<=p)break;b+=(Math.min(m,cap)-p)*(su?a:c);p=cap;}return b;};
+const plan=()=>$('plan').value;
+const touMonth=(m,su,off)=>{const i=su?0:1;return TOU.base+m*((1-off)*TOU.pk[i]+off*TOU.op[i])+Math.max(0,m-TOU.over)*TOU.add;};
+// 三段式：夏月平日尖峰 16-22（6h）、半尖峰 09-16＋22-24（9h）；非夏月只有半尖峰與離峰
+const TOU3={pk:7.13,semi:[4.69,4.48],op:[2.06,1.99]};
+const tou3Month=(m,su,off)=>{const on=1-off,e=su?on*(6/15)*TOU3.pk+on*(9/15)*TOU3.semi[0]+off*TOU3.op[0]:on*TOU3.semi[1]+off*TOU3.op[1];return TOU.base+m*e+Math.max(0,m-TOU.over)*TOU.add;};
+function mbp(m,su,pl=plan()){const off=g('off')/100;
+ if(pl==='biz')return monthBill(m,su);
+ if(pl==='tou')return touMonth(m,su,off);
+ if(pl==='tou3')return tou3Month(m,su,off);
+ if(pl==='lv')return m*(su?4.08:3.87);
+ if(pl==='ind')return m*4.27;
+ return m*g('price');}
+function annualBill(k,pl=plan()){const ss=g('ss')/100;
+ if(pl==='lv')return k*Math.round((ss*4.08+(1-ss)*3.87)*100)/100;
+ return 4*mbp(k*ss/4,true,pl)+8*mbp(k*(1-ss)/8,false,pl);}
+function monthSaved(base,after){return mbp(base,false)-mbp(after,false);}
+const priceRow=$('price').closest('.row');
+priceRow.insertAdjacentHTML('beforebegin',`<div class="row full"><label for="plan">${bi("電價方案","Tariff plan")}<small>${bi("台電現行費率；食品工廠與中央廚房多為低壓電力","Current Taipower rates; food plants and central kitchens are usually low-voltage")}</small></label><select id="plan" class="sel">${planOpts()}</select></div>`);
+const planNote=document.createElement('p');planNote.className='gnote';priceRow.after(planNote);
+function syncPrice(){const pl=plan(),pr=$('price');pr.disabled=pl!=='custom';
+ if(pl!=='custom'){const k=g('kwh')||1;pr.value=(annualBill(k)/k).toFixed(2);}
+ planNote.textContent=LANG==='en'?{lv:'Low-voltage energy charge: NT$4.08 (summer) / NT$3.87 (non-summer), weighted by summer share; demand and basic charges per contract.',biz:'Commercial tiered: NT$2.71/2.28 up to 330 kWh per month, top block over 3,001 kWh NT$7.43/5.83 (summer/non-summer). Savings come off the most expensive block, so they are worth more.',tou3:'Three-tier TOU: summer weekday peak 16:00–22:00 NT$7.13, semi-peak NT$4.69, off-peak NT$2.06; non-summer semi-peak NT$4.48, off-peak NT$1.99; weekends all off-peak. Basic charge and surcharge over 2,000 kWh as two-tier. Peak/semi-peak split by hours.',tou:'Two-tier TOU: weekday peak NT$5.16 (summer) / 4.93, off-peak NT$2.06 / 1.99, weekends off-peak; basic charge NT$75 per month, plus NT$1.04/kWh above 2,000 kWh per month.',ind:'Industrial average NT$4.27/kWh (2026 tariff review).',custom:'Custom: enter a price per kWh.'}[pl]:{lv:'低壓電力流動電費：夏月 4.08 元、非夏月 3.87 元，依夏月用電占比加權；需量與基本電費依個案合約另計。',biz:'表燈營業用：每月 330 度以下 2.71／2.28 元，最高級距 3,001 度以上 7.43／5.83 元（夏月／非夏月）。省下的電從最貴的級距扣，實際省更多。',tou3:'簡易型三段式：夏月平日尖峰 16:00～22:00 每度 7.13 元、半尖峰 4.69 元、離峰 2.06 元；非夏月只有半尖峰 4.48 元與離峰 1.99 元；週末全日離峰。基本電費與超過 2,000 度加價同二段式。尖峰／半尖峰依時段長度比例分配。',tou:'簡易型二段式：平日尖峰夏月 5.16／非夏月 4.93 元，離峰 2.06／1.99 元，週末全日離峰；每戶每月基本電費 75 元，每月超過 2,000 度的部分每度加 1.04 元。',ind:'產業用電平均每度 4.27 元（2026 年電價審議會資料）。',custom:'自訂：直接輸入每度電價。'}[pl];}
+const setBill=()=>{$('bill').value=Math.round(annualBill(g('kwh'))/12);};
+const billToKwh=b=>{let lo=0,hi=1e8;for(let i=0;i<60;i++){const m=(lo+hi)/2;annualBill(m)/12<b?lo=m:hi=m;}return Math.round(lo);};
+const syncSl=()=>f.querySelectorAll('.sl').forEach(sl=>{const v=g(sl.dataset.for);if(v>+sl.max)sl.max=v;sl.value=v;});
+const syncQuick=()=>$('qs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',Math.abs(+b.dataset.s-g('save'))<0.05));
+// model
+function model(o={}){
+ const kwh=o.kwh??g('kwh'),save=(o.save??g('save'))/100;
+ const savedKwh=kwh*save,billB=annualBill(kwh),saved=billB-annualBill(kwh-savedKwh);
+ const shareR=g('share')/100,share=saved*shareR;
+ const invest=g('invest')*1e4,sub=Math.min(g('sub')*1e4,invest),need=invest-sub;
+ const loan=need*Math.min(100,g('ltv'))/100,down=need-loan,fee=loan>0?g('fee'):0;
+ const yrs=Math.max(1,Math.round(g('yrs'))),r=g('rate')/100/12,n=yrs*12;
+ const pmt=loan===0?0:(r===0?loan/n:loan*r/(1-Math.pow(1+r,-n))),loanY=pmt*12;
+ const maint=g('maint'),net=saved-share-loanY-maint,first=net-down-fee;
+ const selfPay=(saved-share-maint)>0?need/(saved-share-maint):Infinity;
+ return {kwh,save,savedKwh,billB,saved,share,shareR,invest,sub,need,loan,down,fee,yrs,pmt,loanY,maint,net,first,selfPay};}
+function breakEven(){let lo=0,hi=100;if(model({save:100}).net<0)return Infinity;for(let i=0;i<50;i++){const m=(lo+hi)/2;model({save:m}).net<0?lo=m:hi=m;}return hi;}
+const PROFILE=[6800,6500,7000,7500,8400,9000,9800,10300,10000,8800,8000,7900];
+const TEMPS=[-19.6,-19.2,-20.1,-19.4,-18.9,-19.8,-19.5];
+let last='',cum=[];
+const svg=$('chart');
+function draw(){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!cum.length)return;
+ const pl=W<520?8:54,pr=12,pt=14,pb=26,mn=Math.min(0,...cum),mx=Math.max(1,...cum);
+ const x=i=>pl+(W-pl-pr)*(i+.5)/10,y=v=>pt+(H-pt-pb)*(mx-v)/(mx-mn||1),bw=Math.max(6,(W-pl-pr)/10*.55);
+ let o=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="var(--mute)"/>`;
+ cum.forEach((v,i)=>{o+=`<rect x="${x(i)-bw/2}" y="${Math.min(y(v),y(0))}" width="${bw}" height="${Math.max(1,Math.abs(y(v)-y(0)))}" rx="3" fill="${v<0?'#ff6f59':'var(--ice2)'}"/>`;
+  if(W>=520||i%3===0)o+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mute)">${tr((i+1)+'年','Y'+(i+1))}</text>`;});
+ if(W>=520)[mx,mn].forEach(v=>{if(v)o+=`<text x="${pl-6}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="var(--mute)">${tr(fmt(v/10000,1)+'萬',fmt(v/1000,0)+'k')}</text>`;});
+ svg.innerHTML=o;}
+const ro=new ResizeObserver(draw);ro.observe(svg);
+function renderAdvice(m,be,tg,tn){const A=[],term=Math.max(1,Math.round(g('term')));
+ if(tg>0)A.push(tr(`<b>先換電價方案：</b>改成${tn}時間電價，並把除霜、預冷排到離峰，每年約可省 <b>${money(tg)}</b>，幾乎不用花錢。`,`<b>Switch tariff first:</b> move to the ${tn} time-of-use plan and schedule defrost and pre-cooling off-peak to save about <b>${money(tg)}</b> a year at almost no cost.`));
+ if(m.net>=0)A.push(tr(`<b>值得做：</b>扣掉所有費用，每年還能實際省下 <b>${money(m.net)}</b>；貸款 ${m.yrs} 年還完、合作 ${term} 年結束後，每年可省下 <b>${money(m.saved-m.maint)}</b>。`,`<b>Worth doing:</b> after the share, repayment and maintenance, the business still keeps <b>${money(m.net)}</b> a year; after the ${m.yrs}-year loan and ${term}-year contract it keeps <b>${money(m.saved-m.maint)}</b> a year.`));
+ else A.push(tr(`<b>先別急著做：</b>至少要省 <b>${isFinite(be)?fmt(be,1)+'%':'更高'}</b> 才能回本。建議先做門封、冷凝器清潔、除霜控制等便宜改善，或把還款年限拉長。`,`<b>Hold off for now:</b> the saving rate must reach <b>${isFinite(be)?fmt(be,1)+'%':'a higher level'}</b> to break even. Start with low-cost fixes such as door seals, condenser cleaning and defrost control, or extend the loan term.`));
+ if(m.kwh<73500)A.push(tr(`<b>用電量偏小：</b>建議和同一市場或商圈的店家一起參加，集中巡檢可降低服務成本，讓小店也能加入。`,`<b>Low usage:</b> join together with nearby shops in the same market; shared inspection routes cut service costs so small shops can take part.`));
+ else if(g('save')<be+2)A.push(tr(`<b>省電幅度接近回本門檻：</b>建議先量測 4～8 週，確認實際能省多少再決定要不要施工。`,`<b>Close to break-even:</b> measure for 4–8 weeks to confirm the real saving rate before deciding on works.`));
+ A.push(tr(`<b>下一步：</b>準備近 12 個月電費單和設備清單，預約免費用電初篩。`,`<b>Next step:</b> gather the last 12 months of bills and an equipment list, then book a free energy check.`)+`<br><button type="button" class="btn primary" id="toBook" style="margin-top:8px">${tr('預約初篩 →','Book a check →')}</button>`);
+ $('advice').innerHTML=A.slice(0,3).concat(A.length>3?[A[A.length-1]]:[]).map(x=>`<li>${x}</li>`).join('');}
+function calc(){
+ fmtInputs();
+ const m=model(),be=breakEven(),term=Math.max(1,Math.round(g('term')));
+ const N=$('net');N.textContent=money(m.net);N.className='big num'+(m.net<0?' neg':'');
+ const V=$('verdict');V.textContent=m.net>=0?tr('✓ 值得做','✓ Worth doing'):tr('先別急著做','Hold off for now');V.className='verdict '+(m.net>=0?'yes':'no');
+ {const same=m.yrs===term,p1=same?tr(`前 ${m.yrs} 年（還貸款期間）`,`For the first ${m.yrs} years (while repaying)`):tr('還貸款期間','While repaying the loan'),p2=same?tr(`第 ${m.yrs+1} 年起`,`from year ${m.yrs+1}`):tr('貸款還完、合作期結束後','after the loan and contract end'),fy=m.first<0?tr(`第一年約多付 ${money(-m.first)}`,`you are about ${money(-m.first)} out of pocket in year one`):tr(`第一年仍省下 ${money(m.first)}`,`you still save ${money(m.first)} in year one`);
+ $('netSub').textContent=m.net>=0?tr(`${p1}每年省 ${money(m.net)}（每月約 ${money(m.net/12)}），${p2}每年省 ${money(m.saved-m.maint)}。第一年要先付自備款 ${money(m.down)} 和手續費 ${money(m.fee)}，扣掉當年省下的錢，${fy}。`,`${p1} you save ${money(m.net)} a year (about ${money(m.net/12)} a month); ${p2} you save ${money(m.saved-m.maint)} a year. Year one also needs ${money(m.down)} upfront and a ${money(m.fee)} loan fee, so ${fy}.`):tr(`以目前條件，還貸款期間每年還要另外補 ${money(-m.net)}；第一年另付自備款 ${money(m.down)} 和手續費 ${money(m.fee)}。`,`At these settings you would add ${money(-m.net)} a year while repaying, plus ${money(m.down)} upfront and a ${money(m.fee)} loan fee in year one.`);}
+ $('c2s').textContent=tr(`工程費 ${g('invest').toLocaleString('zh-TW',{maximumFractionDigits:1})} 萬・貸款 ${fmt(g('ltv'))}%｜依${nm(curType)}常見情況帶入，場勘後正式報價`,`Upgrade NT$${fmt(g('invest')*10000)} · ${fmt(g('ltv'))}% financed | typical for a ${nm(curType).toLowerCase()}; formal quote after site survey`);
+ $('barCap').textContent=tr(`每年省下的 ${money(m.saved)} 電費這樣用：`,`How the ${money(m.saved)} saved each year is used:`);
+ const parts=[[tr("還貸款","Loan repayment"),m.loanY,"#ff6f59"],[tr("保養費","Maintenance"),m.maint,"#ffb3a6"],[tr("付給 CoolShare","CoolShare fee"),m.share,"#5fd4f5"],[tr("你實際省下","You save"),Math.max(0,m.net),"#ffffff"]];
+ const tot=Math.max(m.saved,parts.reduce((a,p)=>a+p[1],0))||1;
+ $('bar').innerHTML=parts.map(p=>`<div style="width:${p[1]/tot*100}%;background:${p[2]}"></div>`).join('');
+ $('leg').innerHTML=parts.map(p=>`<div><i style="background:${p[2]}"></i>${p[0]}<b>${money(p[1])}</b></div>`).join('');
+ const co2=m.savedKwh*g('ef')/1000,who=nm(curType);
+ last=tr(`${who}冷凍設備年用電 ${fmt(m.kwh)} 度，節電 ${fmt(m.save*100,1)}% 約省 ${fmt(m.savedKwh)} 度、${money(m.saved)}；CoolShare 分成 ${money(m.share)}，店家扣貸款本息與維護後每年${m.net>=0?'淨留':'需補貼'} ${money(Math.abs(m.net))}。損益兩平節電率約 ${isFinite(be)?fmt(be,1)+'%':'無法達成'}，年減碳約 ${fmt(co2,2)} 公噸。`,`${who}: refrigeration uses ${fmt(m.kwh)} kWh a year. A ${fmt(m.save*100,1)}% saving cuts about ${fmt(m.savedKwh)} kWh, or ${money(m.saved)}. CoolShare's share is ${money(m.share)}; after loan repayment and maintenance the business ${m.net>=0?'keeps':'must add'} ${money(Math.abs(m.net))} a year. Break-even saving rate ≈ ${isFinite(be)?fmt(be,1)+'%':'not reachable'}; CO₂ reduced ≈ ${fmt(co2,2)} t a year.`);
+ $('summary').textContent=last;
+ const K=[[tr("每年省下電費","Bill savings / yr"),money(m.saved)],[tr("至少要省這麼多才能回本","Min. saving to break even")+tipH('be'),isFinite(be)?fmt(be,1)+"%":"—"],[tr("每年減碳","CO₂ cut / yr"),fmt(co2,2)+tr(" 公噸"," t")]];
+ $('kpis').innerHTML=K.map(([k,v])=>`<div class="kpi"><div class="v num">${v}</div><div class="k">${k}</div></div>`).join('');
+ $('miniNet').textContent=money(m.net);$('miniBe').textContent=isFinite(be)?fmt(be,1)+'%':'—';
+ // sensitivity
+ const cur=Math.round(g('save')*10)/10,rates=[...new Set([8,15,20,cur])].sort((a,b)=>a-b);
+ $('sens').innerHTML=`<tr><th>${tr('節電率','Saving rate')}</th><th>${tr('節省電費','Bill savings')}</th><th>${tr('付給 CoolShare','CoolShare fee')}</th><th>${tr('你實際省下','You save')}</th></tr>`+rates.map(s=>{const x=model({save:s});return `<tr class="${s===cur?'cur':''}"><td>${s===cur?tr('你的設定 ','Your setting '):''}${fmt(s,1)}%</td><td class="num">${money(x.saved)}</td><td class="num">${money(x.share)}</td><td class="num">${money(x.net)}</td></tr>`;}).join('');
+ $('sensNote').textContent=tr(`至少要省約 ${isFinite(be)?fmt(be,1)+'%':'更多'} 才能回本。若自己出錢改善，扣掉付給 CoolShare 和保養費，約 ${isFinite(m.selfPay)?fmt(m.selfPay,1)+' 年回本':'無法回本'}。`,`Break-even saving rate ≈ ${isFinite(be)?fmt(be,1)+'%':'not reachable'}. If self-funded, simple payback after share and maintenance ≈ ${isFinite(m.selfPay)?fmt(m.selfPay,1)+' years':'never'}.`);
+ // tariff compare (also used by advice)
+ let tariffGain=0,tariffName='';
+ const pl=plan(),T=$('tou'),TN=$('touNote');
+ if(['biz','tou','tou3'].includes(pl)){const o0=$('off').value;
+  const bBiz=annualBill(m.kwh,'biz'),b2=annualBill(m.kwh,'tou'),b3=annualBill(m.kwh,'tou3');
+  const best=b2<=b3?'tou':'tou3';
+  $('off').value=Math.min(100,+o0+10);const bShift=annualBill(m.kwh,best);$('off').value=o0;
+  T.innerHTML=[[tr("表燈累進電價／年","Tiered rate / yr"),money(bBiz)],[tr("簡易二段式／年","Two-tier TOU / yr"),money(b2)],[tr("簡易三段式／年","Three-tier TOU / yr"),money(b3)],[tr(`${best==='tou'?'二段式':'三段式'}＋除霜排到離峰（+10%）`,`${best==='tou'?'Two-tier':'Three-tier'} + off-peak defrost (+10%)`),money(bShift)]].map(([k,v])=>`<div class="kpi"><div class="v num">${v}</div><div class="k">${k}</div></div>`).join('');
+  const d=bBiz-Math.min(b2,b3,bShift);tariffGain=d;tariffName=best==='tou'?tr('二段式','two-tier'):tr('三段式','three-tier');
+  TN.textContent=d>0?tr(`以離峰占比 ${fmt(g('off'))}% 估，${b2<=b3?'二段式':'三段式'}較划算；換成時間電價並調整離峰排程，每年約可省 ${money(d)}，幾乎不用花錢，免費初篩時會優先幫你確認。`,`With ${fmt(g('off'))}% off-peak usage, the ${b2<=b3?'two-tier':'three-tier'} plan is cheaper. Switching and rescheduling off-peak saves about ${money(d)} a year at almost no cost — we check this first in your free energy check.`):tr(`以目前用電與離峰占比估，換成時間電價不划算（基本電費與超過 2,000 度加價抵銷了離峰優惠），維持累進電價較好。`,`At this usage and off-peak share, time-of-use is not cheaper (the basic charge and the surcharge above 2,000 kWh cancel out off-peak savings); keep the tiered rate.`);}
+ else{T.innerHTML='';TN.textContent=tr('目前選的是低壓／高壓或自訂電價。時間電價需依台電低壓、高壓時間電價與分時用電資料另行試算，健檢時以近 12 個月帳單比較。','A low-voltage, high-voltage or custom tariff is selected. Time-of-use options for these need Taipower low/high-voltage TOU rates and interval data; the energy check compares the last 12 months of bills.');}
+ $('touBox').style.display=tariffGain>0?'':'none';
+ {const bh=$('beHint'),ok=isFinite(be)&&g('save')>=be;bh.className='behint '+(ok?'ok':'bad');
+  bh.textContent=!isFinite(be)?tr('以目前條件，省再多也無法回本，請調整改善費用或還款年限。','Even large savings would not break even at these settings; adjust the upgrade cost or loan term.'):ok?tr(`✓ 目前 ${fmt(g('save'),1)}%，已超過回本門檻 ${fmt(be,1)}%`,`✓ ${fmt(g('save'),1)}% is above the ${fmt(be,1)}% break-even point`):tr(`至少要省 ${fmt(be,1)}% 才能回本，目前只有 ${fmt(g('save'),1)}%`,`You need at least ${fmt(be,1)}% to break even; currently ${fmt(g('save'),1)}%`);}
+ renderAdvice(m,be,tariffGain,tariffName);
+ // 10 yr
+ cum=[];let c=0;for(let y=1;y<=10;y++){c+=m.saved-(y<=term?m.share:0)-(y<=m.yrs?m.loanY:0)-m.maint-(y===1?m.down+m.fee:0);cum.push(c);}
+ draw();
+ $('chartNote').textContent=tr(`第 1 年扣自備款與手續費；貸款 ${m.yrs} 年還完、合作 ${term} 年結束後，每年省下 ${money(m.saved-m.maint)}。十年累計約 ${money(cum[9])}。`,`Year one deducts the upfront payment and loan fee; after the ${m.yrs}-year loan and ${term}-year contract, the business keeps ${money(m.saved-m.maint)} a year. 10-year total ≈ ${money(cum[9])}.`);
+ // monthly report (Nov)
+ const sumP=PROFILE.reduce((a,b)=>a+b,0),bN=m.kwh*PROFILE[10]/sumP,aN=bN*(1-m.save),dN=bN-aN,sN=monthSaved(bN,aN),shN=sN*m.shareR;
+ $('rTitle').textContent=tr(`${who}｜11 月月報`,`${who} | November report`);
+ $('rRows').innerHTML=[[tr("調整後基準","Adjusted baseline"),fmt(bN)+kwhU()],[tr("改善後實測","Measured after upgrade"),fmt(aN)+kwhU()],[tr("節電","Saved"),fmt(dN)+kwhU()+" ("+fmt(m.save*100,1)+"%)"],[tr("節省電費（非夏月）","Bill savings (non-summer)"),money(sN)],[tr("付給 CoolShare","CoolShare fee"),money(shN)],[tr("你保留","You keep"),money(sN-shN)]].map(([k,v])=>`<div class="rrow"><span>${k}</span><b>${v}</b></div>`).join('');
+ $('temps').innerHTML=TEMPS.map((t,i)=>`<div style="height:${(-t-15)/6*100}%"><span>${t}°</span></div>`).join('');
+ // zone & CoolShare
+ const route=Math.round(g('route')),unit=route>=5?g('batch'):g('cost'),onbY=g('onb')/term;
+ const afterUnit=m.share-unit;
+ const thr=c2=>{let lo=0,hi=1e8;for(let i=0;i<60;i++){const k=(lo+hi)/2;model({kwh:k}).share-c2-onbY<0?lo=k:hi=k;}return hi;};
+ const tS=thr(g('cost')),tB=thr(g('batch'));
+ $('zoneSub').textContent=tr(`同一路線有 ${route} 個參與場域時${route>=5?'可集中巡檢':'仍需獨立到場（至少 5 場才能集中）'}，每戶依獨立電表或分路逐戶結算。`,`With ${route} site(s) on one route, ${route>=5?'inspections can be shared':'each site still needs its own visit (at least 5 sites to share a route)'}; each site is settled on its own meter or circuit.`);
+ const Z=[[tr("單場年服務成本","Service cost per site / yr"),money(unit)],[tr("比獨立到場少","Lower than individual visits"),route>=5?fmt((1-g('batch')/g('cost'))*100,0)+"%":"0%"],[tr("獨立場域需年用電","Min. usage, individual site"),tr(fmt(Math.ceil(tS/1000)/10,1)+" 萬度",fmt(Math.ceil(tS/1000),0)+"k kWh")],[tr("商圈場域需年用電","Min. usage, cluster site"),tr(fmt(Math.ceil(tB/1000)/10,1)+" 萬度",fmt(Math.ceil(tB/1000),0)+"k kWh")]];
+ $('zone').innerHTML=Z.map(([k,v])=>`<div class="kpi"><div class="v num">${v}</div><div class="k">${k}</div></div>`).join('');
+ const C=[[tr("每場年分成收入","Annual share per site"),money(m.share)],[tr("扣年服務成本後","After annual service cost"),money(afterUnit)],[tr(`${term} 年累計（再扣導入成本）`,`${term}-yr total (after onboarding)`),money(afterUnit*term-g('onb'))]];
+ $('cs').innerHTML=C.map(([k,v])=>`<div class="kpi"><div class="v num">${v}</div><div class="k">${k}</div></div>`).join('');
+ $('csNote').textContent=tr(`年服務成本 ${money(unit)}（遠端、通訊、報表與巡檢），新案導入 ${money(g('onb'))} 一次性。上方用電門檻＝導入成本分攤 ${term} 年後仍能回本所需的設備年用電，承接前仍需檢核店家現金流。`,`Annual service cost ${money(unit)} (remote monitoring, data, reports and inspections); onboarding ${money(g('onb'))} once. The usage thresholds above are the annual equipment usage needed to break even after spreading onboarding over ${term} years; the business's cash flow is still checked before signing.`);
+}
+// presets & intro
+const P=$('presets'),T=$('types'),go=$('go');
+P.innerHTML=Object.keys(presets).map(k=>`<button type="button" data-p="${k}" aria-pressed="false">${bi(k,EN[k])}</button>`).join('');
+let curType='中央廚房';
+T.innerHTML=Object.entries(presets).map(([k,v])=>`<button type="button" class="choice" data-p="${k}" aria-pressed="false">${bi(k,EN[k])}<small>${bi(v.tip,v.te)}</small></button>`).join('');
+function apply(name){const p=presets[name],v={...base,...p};
+ for(const k in v){const el=$(k);if(el&&k!=='plan')el.value=v[k];}
+ $('plan').value=p.plan||'lv';
+ P.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.p===name));
+ curType=name;$('who').innerHTML=bi(name,EN[name]);syncPrice();setBill();syncSl();syncQuick();calc();}
+P.addEventListener('click',e=>{const b=e.target.closest('button');if(b){apply(b.dataset.p);P.hidden=true;$('chg').setAttribute('aria-expanded','false');}});
+$('chg').addEventListener('click',()=>{P.hidden=!P.hidden;$('chg').setAttribute('aria-expanded',String(!P.hidden));});
+let need=null,type=null;
+const msgs={yes:["了解！接著選擇你的業者類型。","Got it! Now pick your business type."],maybe:["沒問題，試算看看就知道值不值得。","No problem — the calculator will show whether it is worth it."],no:["沒關係，也可以看看同類型的場域能省多少。","That is fine — see what similar sites can save."]};
+const hintTxt=()=>!need?tr("請先回答上面兩題","Please answer both questions above"):(!type?tr("再選一個業者類型","Now pick a business type"):"");
+$('needs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;need=b.dataset.v;
+ $('needs').querySelectorAll('.choice').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ $('needMsg').textContent=tr(...msgs[need]);$('s2').hidden=false;go.disabled=!type;$('goHint').textContent=hintTxt();$('goHint').hidden=!!type;});
+T.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;type=b.dataset.p;
+ T.querySelectorAll('.choice').forEach(x=>x.setAttribute('aria-pressed',x===b));go.disabled=!need;$('goHint').hidden=!!need;});
+const M=$('main');
+function tab(t){M.dataset.tab=t;$('tInp').setAttribute('aria-selected',t==='inp');$('tRes').setAttribute('aria-selected',t==='res');
+ window.scrollTo(0,document.querySelector('#calcView header').offsetHeight);if(t==='res')draw();}
+$('tInp').addEventListener('click',()=>tab('inp'));$('tRes').addEventListener('click',()=>tab('res'));
+$('miniGo').addEventListener('click',()=>tab('res'));$('toInp').addEventListener('click',()=>tab('inp'));
+const banners={yes:["你想省電費：下面是你的場域大概能留下多少。","You want to cut your bill: here is roughly what your site keeps."],maybe:["還不確定？先看數字，沒省電就不收分成。","Not sure? Look at the numbers first — no savings, no share."],no:["設備還算新？也可以比對門封、除霜控制能省多少。","Equipment fairly new? See what seals and defrost control could still save."]};
+go.addEventListener('click',()=>{if(!type)return;apply(type);const nb=$('needBanner');nb.textContent=need?tr(...banners[need]):'';nb.hidden=!need;
+ $('intro').hidden=true;$('calcView').hidden=false;M.dataset.tab='inp';window.scrollTo(0,0);});
+$('back').addEventListener('click',()=>{$('calcView').hidden=true;$('intro').hidden=false;window.scrollTo(0,0);});
+// inputs
+const chevTxt=d=>d.open?bi('收合 ▴','Collapse ▴'):bi('展開 ▾','Expand ▾');
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('adv'))d.querySelector('.chev').innerHTML=chevTxt(d);},true);
+f.addEventListener('focusout',e=>{if(FMT.includes(e.target.id))fmtInputs();});
+f.addEventListener('input',e=>{let t=e.target;
+ if(t.classList.contains('sl')){$(t.dataset.for).value=t.value;t=$(t.dataset.for);}
+ else{const sl=f.querySelector(`.sl[data-for="${t.id}"]`);if(sl)sl.value=t.value;}
+ if(t.id==='bill'){$('kwh').value=billToKwh(g('bill'));syncPrice();}
+ if(['kwh','price','plan','ss'].includes(t.id)){syncPrice();setBill();syncSl();}
+ syncQuick();calc();if(['plan','ss','off','price'].includes(t.id))eqShow();});
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset.s==='10.6'?Math.ceil(breakEven()*10)/10:+b.dataset.s;
+ $('save').value=s;syncSl();syncQuick();calc();});
+$('reset').addEventListener('click',()=>apply(curType));
+// equipment estimator：冷凍庫 18 kW × 50%、冷凍冷藏櫃 1.5 kW × 40%，全年 8,760 小時
+const eq={walk:1,cab:4};const eqK=()=>Math.round((eq.walk*18*0.5+eq.cab*1.5*0.4)*8760/100)*100;
+function eqShow(){$('eWalk').textContent=eq.walk;$('eCab').textContent=eq.cab;$('eqRes').textContent=tr(`估計一年約 ${fmt(eqK())} 度，每月電費約 ${money(annualBill(eqK())/12)}（依冷凍庫 18 kW、櫃 1.5 kW 與運轉率推估）`,`About ${fmt(eqK())} kWh a year, monthly bill ≈ ${money(annualBill(eqK())/12)} (18 kW per walk-in freezer, 1.5 kW per cabinet, with duty cycles)`);}
+$('equip').addEventListener('click',e=>{const b=e.target.closest('button[data-e]');if(!b)return;eq[b.dataset.e]=Math.max(0,Math.min(20,eq[b.dataset.e]+ +b.dataset.d));eqShow();});
+$('eqGo').addEventListener('click',()=>{$('kwh').value=eqK();syncPrice();setBill();syncSl();calc();$('eqRes').textContent=tr('已帶入，結果已更新。','Applied — results updated.');});
+document.addEventListener('click',e=>{if(!e.target.closest('#toBook'))return;$('ctaBox').scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>$('bName').focus({preventScroll:true}),400);});
+// tips
+document.addEventListener('click',e=>{const t=e.target.closest('.tip');if(!t)return;e.preventDefault();const n=t.nextElementSibling;const was=n.classList.contains('on');document.querySelectorAll('.tipt.on').forEach(x=>x.classList.remove('on'));if(!was)n.classList.add('on');});
+// views
+
+// more toggle label
+$('more').addEventListener('toggle',()=>{$('moreLbl').innerHTML=chevTxt($('more'));if($('more').open)draw();});
+// presentation mode
+const spot=el=>{document.querySelectorAll('.spot').forEach(x=>x.classList.remove('spot'));const els=Array.isArray(el)?el:(el?[el]:[]);els.forEach(x=>x.classList.add('spot'));el=els[0];if(el){el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:els.length>1?'start':'center'});}};
+const showCalc=()=>{if(!type){type='中央廚房';need=need||'yes';}if($('calcView').hidden){apply(type);$('intro').hidden=true;$('calcView').hidden=false;}};
+const fsets=()=>[...f.querySelectorAll(':scope > fieldset')].slice(0,2);
+const STEPS=[
+ ["CoolShare 是什麼","首頁：一句話介紹和三步驟","What is CoolShare","Home: one-line pitch and three steps",()=>{$('calcView').hidden=true;$('intro').hidden=false;window.scrollTo(0,0);spot(null);}],
+ ["填資料","① 冷凍設備用電、② 改善工程與付款","Enter data","① Refrigeration power use, ② Upgrade cost & payment",()=>{showCalc();tab('inp');spot(fsets());}],
+ ["每年能留下多少","扣掉分成、還款和維護後的淨留存","What the business keeps","After share, repayment and maintenance",()=>{showCalc();tab('res');spot($('heroBox'));}],
+ ["下一步建議","系統依結果自動給的建議","Recommendations","Generated automatically from the results",()=>{showCalc();tab('res');spot($('adviceBox'));}],
+ ["每月月報","每月驗證省多少電、溫度是否達標","Monthly report","Verified savings and temperature each month",()=>{showCalc();tab('res');$('more').open=true;spot($('reportBox'));}],
+ ["換電價方案","不換設備也能省的方法","Switch tariff","Saving without new equipment",()=>{showCalc();tab('res');spot($('touBox'));}],
+ ["CoolShare 怎麼賺錢","給投資人：商圈成本與每場收益","How CoolShare earns","For investors: cluster cost and revenue per site",()=>{showCalc();tab('res');spot([$('zoneBox'),$('csBox')]);}],
+ ["預約初篩","業者的下一步行動","Book a check","The business's next step",()=>{showCalc();tab('res');spot($('ctaBox'));}]];
+let si=0;
+const presLabel=()=>{const z=STEPS[si];$('presLab').innerHTML=`<b>${si+1} / ${STEPS.length}</b>${tr(z[0],z[2])}<small>${tr(z[1],z[3])}</small>`;$('presNext').textContent=si===STEPS.length-1?tr('完成','Finish'):tr('下一步','Next');};
+function goStep(i){si=Math.max(0,Math.min(STEPS.length-1,i));STEPS[si][4]();presLabel();}
+function startPres(){document.body.classList.add('present');goStep(0);}
+function endPres(){document.body.classList.remove('present');spot(null);}
+$('presBtn').addEventListener('click',startPres);
+$('presBtn2').addEventListener('click',startPres);
+$('presNext').addEventListener('click',()=>si===STEPS.length-1?endPres():goStep(si+1));
+$('presPrev').addEventListener('click',()=>goStep(si-1));
+$('presExit').addEventListener('click',endPres);
+document.addEventListener('keydown',e=>{if(!document.body.classList.contains('present'))return;if(e.key==='ArrowRight')goStep(si+1);else if(e.key==='ArrowLeft')goStep(si-1);else if(e.key==='Escape')endPres();});
+$('copy').addEventListener('click',async()=>{const c=$('copyMsg');
+ try{await navigator.clipboard.writeText(tr('CoolShare 節能試算：','CoolShare savings estimate: ')+last);c.textContent=tr('已複製，可以貼到簡報或訊息裡。','Copied — paste it into slides or a message.');}
+ catch(err){c.textContent=tr('無法自動複製，請手動選取試算摘要。','Could not copy automatically; please select the summary manually.');}});
+$('book').addEventListener('submit',e=>{e.preventDefault();
+ $('bookMsg').textContent=tr(`這是報告用的示範版本，預約不會真的送出。正式上線後，${$('bName').value||'你的店'}會收到專人聯繫，先收集近 12 個月帳單和設備清冊。`,`This is a demo for the presentation; nothing is actually sent. After launch, ${$('bName').value||'your business'} would be contacted to collect the last 12 months of bills and an equipment list.`);});
+function setLang(l){LANG=l;try{localStorage.setItem('cs-lang',l);}catch(e){}
+ document.documentElement.lang=l==='en'?'en':'zh-Hant';document.title=tr('CoolShare 節能試算','CoolShare Savings Calculator');
+ document.querySelectorAll('.langsw button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ const pv=$('plan').value;$('plan').innerHTML=planOpts();$('plan').value=pv;
+ $('bName').placeholder=tr('店名','Business name');$('bName').setAttribute('aria-label',tr('店名','Business name'));
+ $('bTel').placeholder=tr('聯絡電話','Phone');$('bTel').setAttribute('aria-label',tr('聯絡電話','Phone'));
+ $('bLine').placeholder=tr('LINE ID（選填）','LINE ID (optional)');$('bLine').setAttribute('aria-label',tr('LINE ID（選填）','LINE ID (optional)'));
+ if(need){$('needMsg').textContent=tr(...msgs[need]);$('needBanner').textContent=tr(...banners[need]);}
+ $('goHint').textContent=hintTxt();$('copyMsg').textContent='';$('bookMsg').textContent='';
+ syncPrice();eqShow();calc();if(document.body.classList.contains('present'))presLabel();}
+document.querySelector('.langsw').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)setLang(b.dataset.l);});
+apply("中央廚房");eqShow();setLang(LANG);
+}
+</script>
+</body>
+</html>
