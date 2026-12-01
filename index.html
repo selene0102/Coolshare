@@ -349,6 +349,25 @@ main[data-tab=res] ~ .mini{display:none}
 .card,.cta,.faq details,.hero,.advice{border-radius:18px}
 footer{padding:0 16px 20px}
 #ctaBox,#faq,#equip,#touBox{scroll-margin-top:130px}#reportBox{scroll-margin-top:180px}
+/* readability pass */
+.hsub{margin:-8px 0 16px;color:var(--mute);font-size:15px;line-height:1.6}
+.hcard{background:linear-gradient(140deg,#0a3d5c 0%,#0b5a86 100%)}
+.hcard p{color:#e3f1f8;font-size:15px;font-weight:500}
+.tgrid{grid-template-columns:minmax(0,1fr);gap:8px}
+.tgrid .choice{position:relative;min-height:58px;padding:10px 44px 10px 14px;background:#fff;color:#0a3d5c;border:0;border-radius:14px;box-shadow:0 2px 6px rgba(0,0,0,.12)}
+.tgrid .choice small{color:#4f6676;font-size:13px}
+.tgrid .choice::after{content:"";position:absolute;right:16px;top:50%;width:9px;height:9px;border-right:2.5px solid #0a7fa8;border-top:2.5px solid #0a7fa8;transform:translateY(-50%) rotate(45deg)}
+.tgrid .choice:hover{background:#eaf6fc;color:#0a3d5c}.tgrid .choice:hover small{color:#4f6676}
+.tgrid .choice:active{transform:scale(.99)}
+.tgrid .choice:last-child{grid-column:auto}
+.steps3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.steps3 li{flex-direction:column;align-items:flex-start;gap:8px;padding:12px;font-size:13.5px;line-height:1.45}
+.fgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.fcard{padding:12px 10px;border-radius:16px;gap:2px;background:#f8fbfd;box-shadow:none}
+.fcard:hover{transform:none;box-shadow:none;background:#fff}
+.fcard b{font-size:14px;margin-top:6px}.fcard small{font-size:12px}
+.fic{width:34px;height:34px;border-radius:10px}.fic svg{width:19px;height:19px}
+.sec{font-size:16px;margin:20px 0 8px}
 /* bottom tab bar */
 .tabbar{position:fixed;bottom:0;left:max(0px,calc(50% - 240px));right:max(0px,calc(50% - 240px));z-index:7;display:grid;grid-template-columns:repeat(2,1fr);background:rgba(255,255,255,.97);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 .tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;min-height:52px;border:0;background:none;color:var(--mute);font-size:12.5px;cursor:pointer;border-radius:12px;padding:4px 0}
@@ -363,11 +382,12 @@ footer{padding:0 16px 20px}
 <div class="appbar"><div class="abrand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="csg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cecff"/><stop offset="1" stop-color="#1fa3d4"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#csg)"/><rect x="1" y="1" width="62" height="62" rx="17" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><g fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32.00 39.50L32.00 55.00M38.71 47.07L32.00 45.00L25.29 47.07M37.75 53.44L32.00 51.60L26.25 53.44M25.50 35.75L12.08 43.50M22.30 45.35L20.74 38.50L15.59 33.72M16.30 47.70L15.03 41.80L10.56 37.75M25.50 28.25L12.08 20.50M15.59 30.28L20.74 25.50L22.30 18.65M10.56 26.25L15.03 22.20L16.30 16.30" stroke="#06283b"/><path d="M32.00 24.50L32.00 9.00M25.29 16.93L32.00 19.00L38.71 16.93M26.25 10.56L32.00 12.40L37.75 10.56M38.50 28.25L51.92 20.50M41.70 18.65L43.26 25.50L48.41 30.28M47.70 16.30L48.97 22.20L53.44 26.25M38.50 35.75L51.92 43.50M48.41 33.72L43.26 38.50L41.70 45.35M53.44 37.75L48.97 41.80L47.70 47.70" stroke="#fff"/><polygon points="32.00,27.40 35.98,29.70 35.98,34.30 32.00,36.60 28.02,34.30 28.02,29.70" stroke="#fff" stroke-width="2.6"/></g></svg><div><b lang="en">Cool<i>Share</i></b><small><span class="zh">冷凍節能・省多少，分多少</span><span class="en">Refrigeration savings, shared</span></small></div></div><div class="langsw" role="group" aria-label="Language"><button type="button" data-l="zh" aria-pressed="true">中文</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
 
 <section class="home" id="intro">
-  <p class="hello" id="hello"></p>
+  <p class="hello" id="hello" hidden></p>
   <h1 class="htitle"><span class="zh">你的冷凍設備，一年能省多少？</span><span class="en">How much could your refrigeration save each year?</span></h1>
+  <p class="hsub"><span class="zh">幫食品業者的冷凍設備省電，分成只按驗證後省下的電費計算。</span><span class="en">We cut refrigeration power costs for food businesses, and our share is based only on verified savings.</span></p>
   <div class="hcard">
     <h2><span class="zh">免費試算</span><span class="en">Free savings estimate</span></h2>
-    <p><span class="zh">選你的業者類型，1 分鐘看到結果</span><span class="en">Pick your business type and see results in a minute</span></p>
+    <p><span class="zh">點你的業者類型，馬上開始試算</span><span class="en">Tap your business type to start</span></p>
     <div class="tgrid" id="types"></div>
   </div>
   <button type="button" class="assure" data-go="faq"><span class="aic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="#fff"/><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#0a5f8a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atx"><b><span class="zh">沒省電，不收分成</span><span class="en">No savings, no share fee</span></b><small><span class="zh">分成只按驗證後省下的電費計算</span><span class="en">Our share is based only on verified savings</span></small></span><span class="ach"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></span></button>
@@ -381,7 +401,6 @@ footer{padding:0 16px 20px}
   <div class="fgrid">
     <button type="button" class="fcard" data-go="equip"><span class="fic c1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><b><span class="zh">用設備估電費</span><span class="en">Estimate from equipment</span></b><small><span class="zh">不知道電費？數一數冷凍庫就好</span><span class="en">No bill handy? Just count your freezers</span></small></button>
     <button type="button" class="fcard" data-go="report"><span class="fic c2"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b><span class="zh">每月月報</span><span class="en">Monthly report</span></b><small><span class="zh">每月看到省多少、溫度有沒有達標</span><span class="en">See savings and temperatures every month</span></small></button>
-    <button type="button" class="fcard" data-go="faq"><span class="fic c3"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/></svg></span><b><span class="zh">常見問題</span><span class="en">FAQ</span></b><small><span class="zh">費用、施工、合約、資料</span><span class="en">Fees, works, contract, data</span></small></button>
     <button type="button" class="fcard" data-go="book"><span class="fic c4"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg></span><b><span class="zh">預約初篩</span><span class="en">Book a check</span></b><small><span class="zh">免費，先看值不值得做</span><span class="en">Free — see if it is worth it</span></small></button>
   </div>
   <div hidden><div class="step" id="s1">
