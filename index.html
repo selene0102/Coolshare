@@ -393,6 +393,31 @@ footer{padding:0 16px 20px}
  body.incalc .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
  body.incalc #ctaBox,body.incalc #faq,body.incalc #equip,body.incalc #touBox,body.incalc #reportBox{scroll-margin-top:80px}
 }
+
+/* ===== A layout ===== */
+.prog{margin-bottom:16px}.progt{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-bottom:8px}
+.progb{height:6px;border-radius:999px;background:#dbe7ef;overflow:hidden}.progb i{display:block;height:100%;border-radius:999px;background:#0a7fa8}
+.home .htitle{font-size:26px;margin:0}
+.home .hsub{margin:6px 0 16px}
+#types.tgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#types .choice{position:static;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:112px;padding:12px;text-align:left;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);box-shadow:none;font:500 15px "Noto Sans TC",sans-serif;cursor:pointer}
+#types .choice::after{content:none}
+#types .choice:last-child{grid-column:auto}
+#types .choice b{font-size:16px;font-weight:700;margin-top:2px}
+#types .choice small{font-size:12.5px;color:#4f6676;line-height:1.4;font-weight:400}
+#types .choice:hover{background:#f6fbfd;color:var(--ink)}
+#types .choice[aria-pressed=true]{border:2px solid #0a7fa8;background:#e8f5fc;padding:11px}
+#types .choice.other{border-style:dashed;border-color:#b9d0dd;background:#f8fbfd}
+#types .choice.other[aria-pressed=true]{border-style:solid;border-color:#0a7fa8;background:#e8f5fc}
+.tic{width:34px;height:34px;border-radius:10px;background:#e3f2fb;color:#0a7fa8;display:grid;place-items:center}.tic svg{width:20px;height:20px}
+#types .choice[aria-pressed=true] .tic{background:#0a7fa8;color:#fff}
+#types .choice.other .tic{background:#eef2f5;color:#58707f}
+#types .choice:focus-visible{outline:3px solid #0a7fa8;outline-offset:2px}
+.next1{width:100%;margin-top:18px;min-height:54px;border:0;border-radius:16px;background:#0a3d5c;color:#fff;font:700 17px "Noto Sans TC",sans-serif;cursor:pointer}
+.next1:disabled{background:#b7c9d4;cursor:not-allowed}
+.next1:focus-visible{outline:3px solid #0a7fa8;outline-offset:2px}
+.nexthint{margin:8px 0 0;text-align:center;font-size:13.5px;color:var(--mute)}
+.gline{display:flex;align-items:center;justify-content:center;gap:6px;margin:12px 0 0;font-size:13.5px;color:#4f6676}
 </style>
 </head>
 <body>
@@ -400,22 +425,13 @@ footer{padding:0 16px 20px}
 <div class="appbar"><div class="abrand"><svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="csg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9cecff"/><stop offset="1" stop-color="#1fa3d4"/></linearGradient></defs><rect width="64" height="64" rx="18" fill="url(#csg)"/><rect x="1" y="1" width="62" height="62" rx="17" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="1.2"/><g fill="none" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"><path d="M32.00 39.50L32.00 55.00M38.71 47.07L32.00 45.00L25.29 47.07M37.75 53.44L32.00 51.60L26.25 53.44M25.50 35.75L12.08 43.50M22.30 45.35L20.74 38.50L15.59 33.72M16.30 47.70L15.03 41.80L10.56 37.75M25.50 28.25L12.08 20.50M15.59 30.28L20.74 25.50L22.30 18.65M10.56 26.25L15.03 22.20L16.30 16.30" stroke="#06283b"/><path d="M32.00 24.50L32.00 9.00M25.29 16.93L32.00 19.00L38.71 16.93M26.25 10.56L32.00 12.40L37.75 10.56M38.50 28.25L51.92 20.50M41.70 18.65L43.26 25.50L48.41 30.28M47.70 16.30L48.97 22.20L53.44 26.25M38.50 35.75L51.92 43.50M48.41 33.72L43.26 38.50L41.70 45.35M53.44 37.75L48.97 41.80L47.70 47.70" stroke="#fff"/><polygon points="32.00,27.40 35.98,29.70 35.98,34.30 32.00,36.60 28.02,34.30 28.02,29.70" stroke="#fff" stroke-width="2.6"/></g></svg><div><b lang="en">Cool<i>Share</i></b><small><span class="zh">冷凍節能・省多少，分多少</span><span class="en">Refrigeration savings, shared</span></small></div></div><div class="langsw" role="group" aria-label="Language"><button type="button" data-l="zh" aria-pressed="true">中文</button><button type="button" data-l="en" aria-pressed="false">EN</button></div></div>
 
 <section class="home" id="intro">
-  <p class="hello" id="hello" hidden></p>
-  <h1 class="htitle"><span class="zh">你的冷凍設備，一年能省多少？</span><span class="en">How much could your refrigeration save each year?</span></h1>
-  <p class="hsub"><span class="zh">幫食品業者的冷凍設備省電，分成只按驗證後省下的電費計算。</span><span class="en">We cut refrigeration power costs for food businesses, and our share is based only on verified savings.</span></p>
-  <h3 class="sec"><span class="zh">CoolShare 怎麼做</span><span class="en">How CoolShare works</span></h3>
-  <ol class="steps3">
-    <li><b>1</b><span><span class="zh">量測冷凍設備用電和溫度</span><span class="en">Measure freezer power use and temperature</span></span></li>
-    <li><b>2</b><span><span class="zh">改善設備、調整電價方案</span><span class="en">Improve equipment and switch tariff plans</span></span></li>
-    <li><b>3</b><span><span class="zh">每月驗證省多少，再分成</span><span class="en">Verify savings monthly, then share them</span></span></li>
-  </ol>
-  <div class="hcard">
-    <h2><span class="zh">免費試算</span><span class="en">Free savings estimate</span></h2>
-    <p><span class="zh">點你的業者類型，馬上開始試算</span><span class="en">Tap your business type to start</span></p>
-    <div class="tgrid" id="types"></div>
-  </div>
-  <div class="assure"><span class="aic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="#fff"/><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#0a5f8a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="atx"><b><span class="zh">沒省電，不收分成</span><span class="en">No savings, no share fee</span></b><small><span class="zh">分成只按驗證後省下的電費計算</span><span class="en">Our share is based only on verified savings</span></small></span></div>
-  
+  <div class="prog"><div class="progt"><span><span class="zh">第 1 步，共 3 步</span><span class="en">Step 1 of 3</span></span><span><span class="zh">約 1 分鐘</span><span class="en">About 1 minute</span></span></div><div class="progb"><i style="width:33%"></i></div></div>
+  <h1 class="htitle"><span class="zh">你是哪一種業者？</span><span class="en">What kind of business are you?</span></h1>
+  <p class="hsub"><span class="zh">選最接近的，之後都能改。</span><span class="en">Pick the closest one — you can change it later.</span></p>
+  <div class="tgrid" id="types" role="group"></div>
+  <button type="button" class="next1" id="next1" disabled><span class="zh">下一步：輸入電費 →</span><span class="en">Next: enter your bill →</span></button>
+  <p class="nexthint" id="nextHint"><span class="zh">先選一個業者類型</span><span class="en">Pick a business type first</span></p>
+  <p class="gline"><svg viewBox="0 0 24 24" aria-hidden="true" width="16" height="16"><path d="M12 2.5l8 3v6c0 5-3.4 8.7-8 10-4.6-1.3-8-5-8-10v-6z" fill="#0a5f8a"/><path d="M8 12.2l2.7 2.7L16.2 9.4" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="zh">沒省電，不收分成</span><span class="en">No savings, no share fee</span></p>
   <div hidden><div class="step" id="s1">
       <span class="stepn">1 / 2</span>
       <h1 class="q"><span class="zh">你有節能需求嗎？</span><span class="en">Do you need to save energy?</span></h1>
@@ -452,7 +468,7 @@ footer{padding:0 16px 20px}
   <div class="hrow"><button type="button" class="pbtn" id="presBtn"><span class="zh">▶ 簡報模式</span><span class="en">▶ Presentation mode</span></button></div>
 </header>
 
-<div class="tabs" role="tablist"><button type="button" role="tab" id="tInp" aria-selected="true"><span class="zh">填寫資料</span><span class="en">Your info</span></button><button type="button" role="tab" id="tRes" aria-selected="false"><span class="zh">看能省多少</span><span class="en">See savings</span></button></div>
+<div class="tabs" role="tablist"><button type="button" role="tab" id="tInp" aria-selected="true"><span class="zh">第 2 步：填寫資料</span><span class="en">Step 2: Your info</span></button><button type="button" role="tab" id="tRes" aria-selected="false"><span class="zh">第 3 步：看能省多少</span><span class="en">Step 3: Savings</span></button></div>
 <main id="main" data-tab="inp">
   <section class="card inpCard" aria-label="輸入條件">
     <form id="f" autocomplete="off"></form>
@@ -542,7 +558,7 @@ footer{padding:0 16px 20px}
 let LANG='zh';try{if(localStorage.getItem('cs-lang')==='en')LANG='en';}catch(e){}
 const tr=(z,e)=>LANG==='en'?e:z;
 const bi=(z,e)=>`<span class="zh">${z}</span><span class="en">${e}</span>`;
-const EN={"中央廚房":"Central kitchen","食品加工廠":"Food processing plant","生鮮冷凍食品店":"Fresh & frozen food store","市場攤商":"Market stall","大型冷凍庫":"Large cold storage"};
+const EN={"中央廚房":"Central kitchen","食品加工廠":"Food processing plant","生鮮冷凍食品店":"Fresh & frozen food store","市場攤商":"Market stall","大型冷凍庫":"Large cold storage","其他業者":"Other business"};
 const nm=k=>tr(k,EN[k]||k);
 const fields=[
  {g:"① 冷凍冷藏設備用電",ge:"① Refrigeration power use",note:"只算冷凍庫和冷凍冷藏櫃，不含空調、照明",ne:"Freezers and fridges only — excludes A/C and lighting",items:[
@@ -577,7 +593,8 @@ const presets={
  "食品加工廠":{e:[2,"l",8],kwh:200000,save:15,invest:20,maint:12000,plan:"lv",route:1,tip:"冷凍加工、冷凍冷藏庫",te:"Frozen processing, cold rooms"},
  "生鮮冷凍食品店":{e:[2,"m",2],kwh:60000,save:15,invest:12,plan:"biz",route:5,tip:"冷凍水產、肉品、冷凍食品",te:"Frozen seafood, meat, frozen foods"},
  "市場攤商":{e:[2,"s",2],kwh:30000,save:12,invest:8,plan:"biz",route:5,tip:"冷凍水產、肉品、熟食大戶",te:"Frozen seafood, meat, large deli stalls"},
- "大型冷凍庫":{e:[17,"l",0],kwh:1320000,save:12,invest:150,maint:50000,plan:"custom",price:4.24,route:1,tip:"冷凍倉儲、低溫物流",te:"Cold warehousing, cold-chain logistics"}
+ "大型冷凍庫":{e:[17,"l",0],kwh:1320000,save:12,invest:150,maint:50000,plan:"custom",price:4.24,route:1,tip:"冷凍倉儲、低溫物流",te:"Cold warehousing, cold-chain logistics"},
+ "其他業者":{e:[1,"m",2],kwh:40000,save:12,invest:12,plan:"lv",route:1,tip:"直接填電費也可以",te:"Just enter your bill"}
 };
 const base={};fields.forEach(g=>g.items.forEach(i=>base[i[0]]=i[4]));
 const SL={bill:[2000,200000],save:[3,30],invest:[2,50]};
@@ -731,7 +748,8 @@ function calc(){
 const P=$('presets'),T=$('types'),go=$('go');
 P.innerHTML=Object.keys(presets).map(k=>`<button type="button" data-p="${k}" aria-pressed="false">${bi(k,EN[k])}</button>`).join('');
 let curType='中央廚房';
-T.innerHTML=Object.entries(presets).map(([k,v])=>`<button type="button" class="choice" data-p="${k}" aria-pressed="false">${bi(k,EN[k])}<small>${bi(v.tip,v.te)}</small></button>`).join('');
+const TIC={"中央廚房":'<path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3"/>',"食品加工廠":'<path d="M3 20V10l6 4V10l6 4V6h6v14z"/>',"生鮮冷凍食品店":'<path d="M4 9h16l-1-4H5zM5 9v11h14V9M10 20v-6h4v6"/>',"市場攤商":'<path d="M3 10h18M5 10V6h14v4M6 10v10M18 10v10M3 20h18"/>',"大型冷凍庫":'<path d="M3 21V9l9-5 9 5v12M7 21v-8h10v8M7 17h10"/>',"其他業者":'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5h.01"/>'};
+T.innerHTML=Object.entries(presets).map(([k,v])=>`<button type="button" class="choice${k==='其他業者'?' other':''}" data-p="${k}" aria-pressed="false"><span class="tic"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${TIC[k]||''}</svg></span><b>${bi(k,EN[k])}</b><small>${bi(v.tip,v.te)}</small></button>`).join('');
 function apply(name){const p=presets[name],v={...base,...p};
  for(const k in v){const el=$(k);if(el&&k!=='plan')el.value=v[k];}
  $('plan').value=p.plan||'lv';
@@ -829,10 +847,10 @@ function goHome(){$('calcView').hidden=true;$('intro').hidden=false;window.scrol
 const GO={home:goHome,calc:()=>{openCalc('inp');setNav('calc');},report:()=>{openCalc('res','reportBox');setNav('calc');},book:()=>{openCalc('res','ctaBox');setNav('calc');},equip:()=>{openCalc('inp','equip');setNav('calc');},faq:()=>{openCalc('res','faq');setNav('calc');}};
 nav.addEventListener('click',e=>{const b=e.target.closest('button[data-nav]');if(b)GO[b.dataset.nav]();});
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>GO[b.dataset.go]()));
-T.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;apply(b.dataset.p);GO.calc();});
+let pick=null;T.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)return;pick=b.dataset.p;T.querySelectorAll('.choice').forEach(x=>x.setAttribute('aria-pressed',x===b));$('next1').disabled=false;$('nextHint').hidden=true;});
+$('next1').addEventListener('click',()=>{if(!pick)return;apply(pick);GO.calc();});
 $('back').addEventListener('click',()=>setNav('home'));
 document.addEventListener('click',e=>{if(e.target.closest('#toBook'))setNav('calc');});
-{const h=new Date().getHours();$('hello').innerHTML=h<11?bi('早安，歡迎','Good morning'):h<18?bi('午安，歡迎','Good afternoon'):bi('晚安，歡迎','Good evening');}
 new MutationObserver(()=>document.body.classList.toggle('incalc',!$('calcView').hidden)).observe($('calcView'),{attributes:true,attributeFilter:['hidden']});
 setNav('home');
 apply("中央廚房");eqShow();setLang(LANG);
