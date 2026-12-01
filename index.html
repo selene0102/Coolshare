@@ -378,6 +378,21 @@ footer{padding:0 16px 20px}
 .home .sec:first-of-type{margin-top:0}
 .steps3{margin-bottom:16px}
 .assure{cursor:default}
+
+/* wide screens: calculator side by side */
+@media(min-width:900px){
+ body.incalc .app{max-width:1120px}
+ body.incalc .tabbar{left:max(0px,calc(50% - 560px));right:max(0px,calc(50% - 560px))}
+ body.incalc #calcView header{padding:18px 24px 6px}
+ body.incalc .tabs,body.incalc .mini,body.incalc .toInp{display:none!important}
+ body.incalc main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;padding:12px 24px 24px}
+ body.incalc main .inpCard,body.incalc main .result{display:block!important}
+ body.incalc .inpCard{position:sticky;top:76px;max-height:calc(100vh - 160px);overflow:auto;overscroll-behavior:contain}
+ body.incalc .kpis.k3{grid-template-columns:repeat(3,minmax(0,1fr))}
+ body.incalc .kpis.k3>div:last-child{grid-column:auto}
+ body.incalc .rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body.incalc #ctaBox,body.incalc #faq,body.incalc #equip,body.incalc #touBox,body.incalc #reportBox{scroll-margin-top:80px}
+}
 </style>
 </head>
 <body>
@@ -809,7 +824,7 @@ function setLang(l){LANG=l;try{localStorage.setItem('cs-lang',l);}catch(e){}
 document.querySelector('.langsw').addEventListener('click',e=>{const b=e.target.closest('button[data-l]');if(b)setLang(b.dataset.l);});
 const nav=document.querySelector('.tabbar');
 function setNav(k){nav.querySelectorAll('button').forEach(b=>b.setAttribute('aria-current',b.dataset.nav===k?'page':'false'));}
-function openCalc(t,target){$('intro').hidden=true;$('calcView').hidden=false;tab(t);if(target)setTimeout(()=>$(target).scrollIntoView({behavior:'smooth',block:'start'}),80);}
+function openCalc(t,target){$('intro').hidden=true;$('calcView').hidden=false;tab(t);if(!target&&matchMedia('(min-width:900px)').matches)window.scrollTo(0,0);if(target)setTimeout(()=>$(target).scrollIntoView({behavior:'smooth',block:'start'}),80);}
 function goHome(){$('calcView').hidden=true;$('intro').hidden=false;window.scrollTo(0,0);setNav('home');}
 const GO={home:goHome,calc:()=>{openCalc('inp');setNav('calc');},report:()=>{openCalc('res','reportBox');setNav('calc');},book:()=>{openCalc('res','ctaBox');setNav('calc');},equip:()=>{openCalc('inp','equip');setNav('calc');},faq:()=>{openCalc('res','faq');setNav('calc');}};
 nav.addEventListener('click',e=>{const b=e.target.closest('button[data-nav]');if(b)GO[b.dataset.nav]();});
@@ -818,6 +833,7 @@ T.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(!b)
 $('back').addEventListener('click',()=>setNav('home'));
 document.addEventListener('click',e=>{if(e.target.closest('#toBook'))setNav('calc');});
 {const h=new Date().getHours();$('hello').innerHTML=h<11?bi('早安，歡迎','Good morning'):h<18?bi('午安，歡迎','Good afternoon'):bi('晚安，歡迎','Good evening');}
+new MutationObserver(()=>document.body.classList.toggle('incalc',!$('calcView').hidden)).observe($('calcView'),{attributes:true,attributeFilter:['hidden']});
 setNav('home');
 apply("中央廚房");eqShow();setLang(LANG);
 }
